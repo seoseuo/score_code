@@ -5,13 +5,16 @@ React와 Vite로 만든 포트폴리오 사이트입니다.
 ## 실행
 
 ```sh
+cd app
 npm install
 npm run dev
 ```
 
-`npm run start`로도 개발 서버를 실행할 수 있습니다. 배포용 파일은 `npm run build`로 생성하며, 결과물은 `dist/`에 저장됩니다. `npm run preview`로 빌드 결과를 확인할 수 있습니다.
+`npm run start`로도 개발 서버를 실행할 수 있습니다. 명령은 `app/`에서 실행합니다. 배포용 파일은 `npm run build`로 생성하며, 결과물은 `app/dist/`에 저장됩니다. `npm run preview`로 빌드 결과를 확인할 수 있습니다.
 
 ## 소스 구조
+
+아래 경로는 `app/` 기준입니다.
 
 - `src/pages/`: 화면별 구성
 - `src/components/`: 여러 화면에서 사용하는 컴포넌트
