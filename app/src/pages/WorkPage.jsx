@@ -2,6 +2,21 @@ import { useState } from "react";
 import Artwork from "../components/Artwork";
 import { projects, number } from "../data/content";
 
+const pendingProjects = [
+  {
+    title: "Project 07",
+    type: "Coming soon",
+    category: "Coming soon",
+    image: "/assets/work/project-07.jpg",
+  },
+  {
+    title: "Project 08",
+    type: "Coming soon",
+    category: "Coming soon",
+    image: "/assets/work/project-08.jpg",
+  },
+];
+
 export default function WorkPage({
   filtered,
   selected,
@@ -12,26 +27,44 @@ export default function WorkPage({
   setFilter,
 }) {
   const [departing, setDeparting] = useState(null);
+  const [pending, setPending] = useState(null);
+  const active = pending || current;
+  const workItems =
+    filter === "All" ? [...filtered, ...pendingProjects] : filtered;
   const selectedPosition = Math.max(
     0,
-    filtered.findIndex((project) => project === current),
+    workItems.findIndex((project) => project === active),
   );
   const ordered = [
-    ...filtered.slice(selectedPosition),
-    ...filtered.slice(0, selectedPosition),
+    ...workItems.slice(selectedPosition),
+    ...workItems.slice(0, selectedPosition),
   ];
+  const select = (project) => {
+    const index = projects.indexOf(project);
+    if (index < 0) setPending(project);
+    else {
+      setPending(null);
+      setSelected(index);
+    }
+  };
   const move = (direction) => {
-    if (departing || filtered.length < 2) return;
+    if (departing || workItems.length < 2) return;
     const index =
-      (selectedPosition + direction + filtered.length) % filtered.length;
-    setDeparting({ project: current, direction });
-    setSelected(projects.indexOf(filtered[index]));
+      (selectedPosition + direction + workItems.length) % workItems.length;
+    setDeparting({ project: active, direction });
+    select(workItems[index]);
   };
   return (
     <main className="work-stage">
       <div className="stack" aria-label="Projects">
         <code className="stack-label">
-          ({number(selected)}) {current.title}
+          (
+          {number(
+            pending
+              ? projects.length + pendingProjects.indexOf(pending)
+              : selected,
+          )}
+          ) {active.title}
         </code>
         {departing && (
           <div
@@ -52,9 +85,9 @@ export default function WorkPage({
             className={`stack-card ${departing?.project === p ? "stack-wrapped" : ""}`}
             style={{ "--index": i, "--count": filtered.length }}
             onClick={() => {
-              if (p !== current && !departing) {
-                setDeparting({ project: current, direction: 1 });
-                setSelected(projects.indexOf(p));
+              if (p !== active && !departing) {
+                setDeparting({ project: active, direction: 1 });
+                select(p);
               }
             }}
           >
@@ -63,8 +96,8 @@ export default function WorkPage({
         ))}
       </div>
       <div className="work-info">
-        <h1>{current.title}</h1>
-        <p>Score &amp; Code — {current.category.toUpperCase()}, 2026</p>
+        <h1>{active.title}</h1>
+        <p>Score &amp; Code — {active.category.toUpperCase()}, 2026</p>
         <div className="work-controls">
           <button onClick={() => move(-1)} aria-label="Previous project">
             ▲
@@ -72,7 +105,9 @@ export default function WorkPage({
           <button onClick={() => move(1)} aria-label="Next project">
             ▼
           </button>
-          <button onClick={() => goProject(selected)}>VIEW PROJECT →</button>
+          <button disabled={!!pending} onClick={() => goProject(selected)}>
+            {pending ? "COMING SOON" : "VIEW PROJECT →"}
+          </button>
         </div>
       </div>
       <div className="filters" aria-label="Filter projects">
@@ -82,6 +117,7 @@ export default function WorkPage({
             className={filter === f ? "active" : ""}
             onClick={() => {
               setFilter(f);
+              setPending(null);
               const first =
                 f === "All"
                   ? projects[0]
@@ -92,7 +128,7 @@ export default function WorkPage({
             {f.toUpperCase()}{" "}
             {String(
               f === "All"
-                ? projects.length
+                ? projects.length + pendingProjects.length
                 : projects.filter((p) => p.category === f).length,
             ).padStart(2, "0")}
           </button>

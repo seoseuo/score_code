@@ -202,9 +202,27 @@
     transform 0.35s ease,
     opacity 0.35s ease;
 }
+@media (min-width: 801px) {
+  .page-work .stack {
+    --stack-tilt: -5deg;
+  }
+  .page-work .stack-card {
+    width: clamp(175px, 18vw, 260px);
+    left: calc(5% + var(--index) * clamp(100px, 10vw, 145px));
+    top: calc(30% - var(--index) * clamp(40px, 4.8vw, 70px));
+    transform: rotateY(var(--stack-tilt));
+  }
+  .page-work .stack-card:hover {
+    transform: rotateY(var(--stack-tilt)) translateY(-15px);
+  }
+}
 .stack-card.stack-wrapped {
   visibility: hidden;
   transition: none;
+}
+.work-controls button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 .stack-card.stack-departing {
   pointer-events: none;
@@ -216,24 +234,24 @@
 }
 @keyframes stack-forward {
   from {
-    transform: rotateY(-10deg);
+    transform: rotateY(var(--stack-tilt, -10deg));
     filter: blur(0);
     opacity: 1;
   }
   to {
-    transform: translate(-115%, 25%) rotateY(-10deg);
+    transform: translate(-115%, 25%) rotateY(var(--stack-tilt, -10deg));
     filter: blur(8px);
     opacity: 0;
   }
 }
 @keyframes stack-backward {
   from {
-    transform: rotateY(-10deg);
+    transform: rotateY(var(--stack-tilt, -10deg));
     filter: blur(0);
     opacity: 1;
   }
   to {
-    transform: translate(115%, -25%) rotateY(-10deg);
+    transform: translate(115%, -25%) rotateY(var(--stack-tilt, -10deg));
     filter: blur(8px);
     opacity: 0;
   }
