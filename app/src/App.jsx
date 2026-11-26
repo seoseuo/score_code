@@ -84,7 +84,7 @@ export default function App() {
           {...{
             current,
             selected,
-            setSelected,
+            goProject,
             animate,
             setAnimate,
             changeProject,

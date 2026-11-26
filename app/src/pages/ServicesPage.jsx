@@ -17,6 +17,11 @@ export default function ServicesPage({
           <button
             key={item.title}
             className={`good-card ${good === i ? "current" : ""}`}
+            style={{
+              "--offset": i - good,
+              "--desktop-offset":
+                ((i - good + goods.length + 1) % goods.length) - 1,
+            }}
             onClick={() => (good === i ? setModal(true) : setGood(i))}
           >
             <Artwork src={item.image} label={item.title} />
@@ -31,7 +36,20 @@ export default function ServicesPage({
       <div className="goods-label">
         <h1>{goods[good].title}</h1>
         <p>{goods[good].ko} — ₩ [가격]</p>
-        <button onClick={() => setModal(true)}>자세히 보기 ↗</button>
+        <div className="goods-navigation">
+          <button
+            onClick={() => setGood((good + goods.length - 1) % goods.length)}
+            aria-label="이전 제품"
+          >
+            ←
+          </button>
+          <button
+            onClick={() => setGood((good + 1) % goods.length)}
+            aria-label="다음 제품"
+          >
+            →
+          </button>
+        </div>
       </div>
       <div className="shelf" aria-hidden="true" />
       {modal && (
@@ -58,7 +76,8 @@ export default function ServicesPage({
               <h2 id="goods-title">{goods[good].title}</h2>
               <strong>₩ [가격]</strong>
               <p>
-                점에서 시작되는 하루의 첫 소리. Score &amp; Code 오리지널 굿즈.
+                점에서 시작되는 하루의 첫 소리. 플레어 스테이브 심볼을 새긴
+                Score &amp; Code 오리지널 보틀.
               </p>
               <div className="colors">
                 {["Silver", "Black"].map((c) => (
@@ -72,9 +91,9 @@ export default function ServicesPage({
                 ))}
               </div>
               <p className="spec">
-                소재
+                용량　 　　 　　 　　 　　 소재
                 <br />
-                [소재]
+                [ml]　 　　 　　 　　 　　 [소재]
               </p>
               <div className="modal-actions">
                 <button

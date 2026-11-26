@@ -217,13 +217,13 @@ code {
   height: 57%;
   left: calc(5% + var(--index) * 11%);
   top: calc(30% - var(--index) * 4%);
-  transform: rotateY(-15deg);
+  transform: rotateY(-10deg);
   box-shadow: 0 25px 35px #0002;
   z-index: calc(10 - var(--index));
   transition: transform 0.3s;
 }
 .stack-card:hover {
-  transform: rotateY(-15deg) translateY(-15px);
+  transform: rotateY(-10deg) translateY(-15px);
 }
 .stack-card .artwork {
   width: 100%;
@@ -552,29 +552,13 @@ code {
   align-items: center;
   justify-content: center;
 }
-.about-visual {
-  width: min(40vw, 520px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-}
-.about-mark {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  gap: 40px;
-}
-.about-mark strong {
-  font-size: clamp(65px, 9vw, 130px);
-  letter-spacing: -0.1em;
-}
-.about-mark span {
-  font: 13px monospace;
-}
-.about-mark b {
+.about-video-link,
+.about-video {
   display: block;
-  margin-top: 10px;
-  font: 700 30px Arial;
-  letter-spacing: -0.05em;
+  width: min(75vw, 960px);
+}
+.about-video-link .about-video {
+  width: 100%;
 }
 .about-stage > p {
   position: absolute;
@@ -582,7 +566,7 @@ code {
   text-align: center;
   line-height: 1.6;
 }
-.about-stage > a {
+.about-stage > a:not(.about-video-link) {
   position: absolute;
   right: 24px;
   bottom: 20px;
@@ -690,20 +674,9 @@ code {
     min-height: 140px;
     height: 160px;
   }
-  .about-visual {
-    width: 70vw;
-  }
-  .about-mark {
-    gap: 15px;
-  }
-  .about-mark strong {
-    font-size: 18vw;
-  }
-  .about-mark span {
-    font-size: 10px;
-  }
-  .about-mark b {
-    font-size: 20px;
+  .about-video-link,
+  .about-video {
+    width: 100%;
   }
   .about-stage > p {
     padding: 0 20px;

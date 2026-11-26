@@ -6,18 +6,41 @@ export default function ProjectPage({ current, selected, goProject }) {
   return (
     <main className="project-page">
       <div className="project-description">
-        <p>
-          Score &amp; Code의 작업은 하나의 점에서 시작됩니다. 서로 다른 생각과
-          감각을 연결해 새로운 이야기를 만듭니다.
-        </p>
-        <p>
-          아이디어가 형태가 되고, 하나의 경험으로 이어지는 과정을 기록합니다.
-        </p>
-        <p>
-          Score &amp; Code, 2026.
-          <br />
-          {current.type}.
-        </p>
+        {selected === 0 ? (
+          <>
+            <p>
+              Score &amp; Code의 첫 번째 심볼. 디자이너로서의 이름
+              ‘선율(melody)’에서 출발해, 소음으로 가득한 세상 속에서 하나의 점이
+              다섯 줄의 오선으로 퍼져 나가는 순간을 그렸습니다.
+            </p>
+            <p>
+              우주가 점 하나에서 시작되듯, 모든 브랜드도 하나의 점에서
+              시작된다는 생각을 담았습니다. 오선은 소리의 질서를, 세로 틈과
+              블록은 그 소리가 코드로 기록되는 지점을 뜻합니다.
+            </p>
+            <p>
+              심볼과 영문 워드마크(scoreandcode)는 서로 이어지고 파생되며, 이후
+              포스터 · 피드 · 모션으로 확장됩니다.
+            </p>
+            <p>
+              Score &amp; Code, 2026.
+              <br />
+              Logo. Identity. Grid. Motion.
+            </p>
+          </>
+        ) : (
+          <p>
+            Score &amp; Code, 2026.
+            <br />
+            {current.type}.
+          </p>
+        )}
+        <img
+          className="project-wordmark"
+          src="/assets/work/scoreandcode-wordmark-black-1.svg"
+          alt=""
+          aria-hidden="true"
+        />
       </div>
       <article className="project-content">
         <div className="project-title">
