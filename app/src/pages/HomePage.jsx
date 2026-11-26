@@ -5,7 +5,10 @@ import { projects, number } from "../data/content";
 export default function HomePage({ goProject }) {
   return (
     <main className="home-stage">
-      <h1 className="vertical-title">score&amp;code</h1>
+      <h1 className="vertical-title">
+        <span>score&amp;code</span>
+        <img src="/assets/work/scoreandcode-wordmark-black.svg" alt="" aria-hidden="true" />
+      </h1>
       <div className="home-artworks">
         {projects.map((p, i) => (
           <button
@@ -20,6 +23,12 @@ export default function HomePage({ goProject }) {
         ))}
       </div>
       <ProjectList onSelect={goProject} />
+      <div className="home-contact">
+        Talk to us.
+        <br />
+        <a href="mailto:scoreandcode@gmail.com">Email</a> / Instagram
+      </div>
+      <img className="home-corner-logo" src="/assets/work/logo.svg" alt="" aria-hidden="true" />
     </main>
   );
 }

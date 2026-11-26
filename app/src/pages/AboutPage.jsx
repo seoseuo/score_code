@@ -1,23 +1,36 @@
-import Artwork from "../components/Artwork";
+// 인스타그램 계정이 정해지면 이곳에 프로필 URL을 입력합니다.
+const INSTAGRAM_URL = "";
 
 export default function AboutPage() {
+  const video = (
+    <div className="about-video-frame">
+      <video
+        className="about-video"
+        src="/assets/about/ScoreAndCode_LiquidMetal_16x9_wordmark.mp4"
+        aria-label="Score & Code 리퀴드 메탈 로고 애니메이션"
+        autoPlay
+        muted
+        loop
+        playsInline
+      />
+    </div>
+  );
+
   return (
     <main className="about-stage">
-      <Artwork
-        src="/assets/about/visual.png"
-        label="Score & Code"
-        className="about-visual"
-      />
-      <div className="about-mark">
-        <strong>S&amp;C.</strong>
-        <span>
-          graphic · bx · ai
-          <br />
-          design studio
-          <br />
-          <b>scoreandcode</b>
-        </span>
-      </div>
+      {INSTAGRAM_URL ? (
+        <a
+          className="about-video-link"
+          href={INSTAGRAM_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Score & Code 인스타그램 열기"
+        >
+          {video}
+        </a>
+      ) : (
+        video
+      )}
       <p>
         The world is filled with noise. Within it, we find a melody that
         matters.
@@ -26,7 +39,18 @@ export default function AboutPage() {
         <br />
         Designing the sound of beginnings.
       </p>
-      <a href="mailto:scoreandcode@gmail.com">Email ↗</a>
+      {INSTAGRAM_URL ? (
+        <a
+          className="about-contact"
+          href={INSTAGRAM_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Instagram
+        </a>
+      ) : (
+        <span className="about-contact">Instagram</span>
+      )}
     </main>
   );
 }

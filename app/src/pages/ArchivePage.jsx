@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Artwork from "../components/Artwork";
 import { projects, number } from "../data/content";
 
@@ -7,16 +7,40 @@ const WHEEL_ITEM_COUNT = 28;
 export default function ArchivePage({
   current,
   selected,
-  setSelected,
+  goProject,
   animate,
   setAnimate,
   changeProject,
 }) {
-  const [rotation, setRotation] = useState(0);
+  const rotation = useRef(0);
+  const cards = useRef([]);
+  const [hovered, setHovered] = useState(false);
+
+  const rotate = (amount) => {
+    rotation.current += amount;
+    const mobile = window.innerWidth <= 800;
+    cards.current.forEach((card, i) => {
+      if (!card) return;
+      const angle = (i * Math.PI * 2) / WHEEL_ITEM_COUNT + rotation.current;
+      const depth = (Math.cos(angle) + 1) / 2;
+      card.style.setProperty("--rotation", `${(angle * 180) / Math.PI}deg`);
+      card.style.setProperty(
+        "--inverse-rotation",
+        `${(-angle * 180) / Math.PI}deg`,
+      );
+      if (mobile) {
+        card.style.left = `${50 + Math.sin(angle) * 47}%`;
+        card.style.top = `${50 + Math.cos(angle) * 39}%`;
+        card.style.setProperty("--mobile-scale", 0.65 + depth * 0.35);
+        card.style.zIndex = Math.round(depth * 100);
+      }
+    });
+  };
 
   useEffect(() => {
     if (
       !animate ||
+      hovered ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     )
       return;
@@ -24,50 +48,72 @@ export default function ArchivePage({
     let previous;
     const tick = (time) => {
       if (previous !== undefined)
-        setRotation((angle) => angle + (time - previous) * 0.00012);
+        rotate(
+          (time - previous) * (window.innerWidth > 800 ? -0.00055 : 0.00012),
+        );
       previous = time;
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [animate]);
+  }, [animate, hovered]);
 
   return (
     <main
       className="archive-stage"
       onWheel={(event) => {
-        if (!animate) setRotation((angle) => angle + event.deltaY * 0.002);
+        if (!animate) rotate(event.deltaY * 0.002);
       }}
     >
       <div className="archive-intro">
-        <Artwork src={current.image} label={current.title} />
+        <img
+          className="archive-thumb"
+          src="/assets/work/thumb.svg"
+          alt=""
+          aria-hidden="true"
+        />
+        <Artwork
+          src={current.image}
+          label={current.title}
+          className="archive-mobile-thumb"
+        />
         <code>
           {number(selected)} — {current.title}
         </code>
       </div>
       <div className="wheel">
-        {Array.from({ length: WHEEL_ITEM_COUNT }, (_, i) => {
-          const angle = (i * Math.PI * 2) / WHEEL_ITEM_COUNT + rotation;
-          const depth = (Math.cos(angle) + 1) / 2;
-          return (
-            <button
-              key={i}
-              style={{
-                left: `${50 + Math.sin(angle) * 47}%`,
-                top: `${50 + Math.cos(angle) * 39}%`,
-                zIndex: Math.round(depth * 100),
-                transform: `translate(-50%, -50%) scale(${0.65 + depth * 0.35}) rotateY(${(angle * 180) / Math.PI + 180}deg)`,
-              }}
-              onClick={() => setSelected(i % projects.length)}
-              aria-label={`Select ${projects[i % projects.length].title}`}
-            >
-              <Artwork
-                src={projects[i % projects.length].image}
-                label={projects[i % projects.length].title}
-              />
-            </button>
-          );
-        })}
+        <div className="wheel-ring">
+          {Array.from({ length: WHEEL_ITEM_COUNT }, (_, i) => {
+            const angle =
+              (i * Math.PI * 2) / WHEEL_ITEM_COUNT + rotation.current;
+            const depth = (Math.cos(angle) + 1) / 2;
+            return (
+              <button
+                key={i}
+                ref={(element) => {
+                  cards.current[i] = element;
+                }}
+                onMouseEnter={() => setHovered(true)}
+                onMouseLeave={() => setHovered(false)}
+                style={{
+                  left: `${50 + Math.sin(angle) * 47}%`,
+                  top: `${50 + Math.cos(angle) * 39}%`,
+                  zIndex: Math.round(depth * 100),
+                  "--mobile-scale": 0.65 + depth * 0.35,
+                  "--rotation": `${(angle * 180) / Math.PI}deg`,
+                  "--inverse-rotation": `${(-angle * 180) / Math.PI}deg`,
+                }}
+                onClick={() => goProject(i % projects.length)}
+                aria-label={`Select ${projects[i % projects.length].title}`}
+              >
+                <Artwork
+                  src={projects[i % projects.length].image}
+                  label={projects[i % projects.length].title}
+                />
+              </button>
+            );
+          })}
+        </div>
       </div>
       <div className="archive-bottom">
         <h1>{animate ? "Animate" : "Scroll"}</h1>
@@ -83,13 +129,19 @@ export default function ArchivePage({
           className={!animate ? "active" : ""}
           onClick={() => setAnimate(false)}
         >
-          ● Scroll
+          <span className="archive-switch-dot" aria-hidden="true">
+            ●
+          </span>{" "}
+          Scroll
         </button>
         <button
           className={animate ? "active" : ""}
           onClick={() => setAnimate(true)}
         >
-          ● Animate
+          <span className="archive-switch-dot" aria-hidden="true">
+            ●
+          </span>{" "}
+          Animate
         </button>
       </div>
     </main>
