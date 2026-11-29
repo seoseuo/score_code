@@ -3,6 +3,15 @@ import Artwork from "../components/Artwork";
 import { projects, number } from "../data/content";
 
 const WHEEL_ITEM_COUNT = 28;
+const isMobileArchive = () =>
+  window.matchMedia("(max-width: 800px), (pointer: coarse)").matches;
+
+// The reference lifts the nearest print from its bottom edge.
+function frontScale(angle) {
+  const distance = Math.acos(Math.max(-1, Math.min(1, Math.cos(angle))));
+  const weight = Math.max(0, 1 - distance / (Math.PI * 2 / WHEEL_ITEM_COUNT));
+  return 1 + 0.235 * weight * weight * (3 - 2 * weight);
+}
 
 export default function ArchivePage({
   current,
@@ -25,6 +34,7 @@ export default function ArchivePage({
       if (!card) return;
       const angle = (i * Math.PI * 2) / WHEEL_ITEM_COUNT + rotation.current;
       card.style.setProperty("--rotation", `${(angle * 180) / Math.PI}deg`);
+      card.style.setProperty("--front-scale", frontScale(angle));
       card.style.setProperty("--face-direction", Math.cos(angle) < 0 ? -1 : 1);
     });
   };
@@ -50,10 +60,13 @@ export default function ArchivePage({
   };
 
   useEffect(() => {
+    // On mobile, the visible Animate / Scroll control determines playback.
+    // Keep the existing desktop hover and reduced-motion behavior.
+    const mobile = isMobileArchive();
     if (
       !animate ||
-      hovered ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      (!mobile && hovered && window.matchMedia("(hover: hover) and (pointer: fine)").matches) ||
+      (!mobile && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
     )
       return;
     let frame;
@@ -61,13 +74,26 @@ export default function ArchivePage({
     const tick = (time) => {
       if (previous !== undefined)
         rotate(
-          (time - previous) * (window.innerWidth > 800 ? 0.00055 : 0.00012),
+          (mobile ? Math.min(time - previous, 64) : time - previous) * (mobile ? -0.00012 : -0.00055),
         );
       previous = time;
       frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    const resume = () => {
+      cancelAnimationFrame(frame);
+      previous = undefined;
+      if (!document.hidden) frame = requestAnimationFrame(tick);
+    };
+    resume();
+    if (mobile) {
+      document.addEventListener("visibilitychange", resume);
+      window.addEventListener("pageshow", resume);
+    }
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("pageshow", resume);
+    };
   }, [animate, hovered]);
 
   return (
@@ -139,10 +165,13 @@ export default function ArchivePage({
                 ref={(element) => {
                   cards.current[i] = element;
                 }}
-                onMouseEnter={() => setHovered(true)}
-                onMouseLeave={() => setHovered(false)}
+                onPointerEnter={(event) => {
+                  if (!isMobileArchive() && event.pointerType === "mouse" && window.matchMedia("(hover: hover) and (pointer: fine)").matches) setHovered(true);
+                }}
+                onPointerLeave={() => setHovered(false)}
                 style={{
                   "--face-direction": Math.cos(angle) < 0 ? -1 : 1,
+                  "--front-scale": frontScale(angle),
                   "--rotation": `${(angle * 180) / Math.PI}deg`,
                 }}
                 onClick={() => goProject(i % projects.length)}
@@ -178,7 +207,10 @@ export default function ArchivePage({
         </button>
         <button
           className={animate ? "active" : ""}
-          onClick={() => setAnimate(true)}
+          onClick={() => {
+            setHovered(false);
+            setAnimate(true);
+          }}
         >
           <span className="archive-switch-dot" aria-hidden="true">
             ●

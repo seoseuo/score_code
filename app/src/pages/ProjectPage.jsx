@@ -13,7 +13,10 @@ export default function ProjectPage({ current, selected, goProject }) {
     elements.forEach((element) => element.classList.add("reveal-pending"));
     const observer = new IntersectionObserver((entries) => {
       let delay = 0;
-      entries.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top).forEach((entry) => {
+      const orderedEntries = window.matchMedia("(max-width: 800px)").matches
+        ? entries.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+        : entries;
+      orderedEntries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         entry.target.style.transitionDelay = `${delay}ms`;
         entry.target.classList.remove("reveal-pending");

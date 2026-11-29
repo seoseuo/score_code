@@ -110,7 +110,7 @@
 .project-reveal.reveal-pending {
   opacity: 0;
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
   .page-project .header { animation: project-header-enter 0.6s ease both; }
   @keyframes project-header-enter {
     from { opacity: 0; }
@@ -252,7 +252,23 @@
   animation: stack-forward 1.1s cubic-bezier(0.35, 0, 0.2, 1) forwards;
 }
 .stack-card.stack-departing.is-previous {
-  animation-name: stack-backward;
+  animation-name: stack-forward;
+  animation-direction: reverse;
+  animation-timing-function: cubic-bezier(0.8, 0, 0.65, 1);
+}
+.stack-reversing .stack-card:not(.stack-departing):not(.stack-wrapped) {
+  transition: none;
+  animation: stack-shift-back 1.1s cubic-bezier(0.8, 0, 0.65, 1) both;
+}
+@keyframes stack-shift-back {
+  from { translate: calc(-1 * var(--stack-step-x)) var(--stack-step-y); }
+  to { translate: 0 0; }
+}
+@media (min-width: 801px) {
+  .page-work .stack { --stack-step-x: clamp(100px, 10vw, 145px); --stack-step-y: clamp(40px, 4.8vw, 70px); }
+}
+@media (max-width: 800px) {
+  .page-work .stack { --stack-step-x: 16.5vw; --stack-step-y: 5vw; }
 }
 @keyframes stack-forward {
   from {
@@ -262,18 +278,6 @@
   }
   to {
     transform: translate(-115%, 25%) rotateY(var(--stack-tilt, -10deg));
-    filter: blur(8px);
-    opacity: 0;
-  }
-}
-@keyframes stack-backward {
-  from {
-    transform: rotateY(var(--stack-tilt, -10deg));
-    filter: blur(0);
-    opacity: 1;
-  }
-  to {
-    transform: translate(115%, -25%) rotateY(var(--stack-tilt, -10deg));
     filter: blur(8px);
     opacity: 0;
   }
@@ -313,8 +317,8 @@
 .page-archive .wheel button {
   left: 0;
   top: 0;
-  width: calc(var(--scene-width) * 0.0809);
-  height: calc(var(--scene-width) * 0.18);
+  width: calc(var(--scene-width) * 0.0664);
+  height: calc(var(--scene-width) * 0.0892);
   min-width: 0;
   min-height: 0;
   transform-style: preserve-3d;
@@ -372,10 +376,13 @@
     transform 0.25s ease,
     box-shadow 0.25s ease;
 }
+@media (max-width: 800px) {
 .page-archive .archive-bottom h1 {
   font-size: clamp(78px, 10vw, 145px);
   letter-spacing: -0.04em;
 }
+}
+
 .wheel button:hover,
 .wheel button:focus-visible {
   z-index: 200 !important;
@@ -388,12 +395,14 @@
 .archive-intro {
   z-index: 2;
 }
+@media (max-width: 800px) {
 .archive-intro code { white-space: nowrap; }
 .page-archive .archive-switch button { color: #111; background: #fff; }
 .page-archive .archive-switch button.active { color: #fff; background: #111; }
 .page-archive .archive-switch-dot { color: #d0d0d0; }
 .page-archive .archive-switch button.active .archive-switch-dot { color: #e32c27; }
 .page-archive .archive-bottom { left: 12px; bottom: 36px; }
+}
 /* Services */
 .about-brand-logo {
   display: none;
@@ -444,6 +453,57 @@
 @media (max-width: 800px) {
   .about-video-frame {
     width: 100%;
+  }
+  .page-about .brand span,
+  .page-about .header-description {
+    display: none;
+  }
+  .page-about .about-brand-logo {
+    display: block;
+    width: 32px;
+    height: auto;
+  }
+  .page-about .about-video-frame {
+    height: 100%;
+  }
+  .page-about .about-video-frame picture {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+  .page-about .about-video-frame .about-video {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    /* The small top labels are embedded in the GIF itself. */
+    clip-path: inset(6% 0 0);
+  }
+}
+
+/* Single-screen mobile pages must fit the live browser viewport, including landscape. */
+@media (max-width: 800px), (max-width: 1000px) and (max-height: 500px) and (pointer: coarse) {
+  html:has(.page-archive), html:has(.page-about),
+  body:has(.page-archive), body:has(.page-about) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  .site.page-archive,
+  .site.page-about {
+    position: fixed;
+    inset: 0;
+    height: 100svh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .page-archive .archive-stage,
+  .page-about .about-stage {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
   }
 }
 .services-brand-logo {
@@ -587,6 +647,8 @@
   }
 }
 @media (max-width: 800px) {
+  .page-services .brand span { display: none; }
+  .page-services .services-brand-logo { display: block; width: 32px; height: auto; }
   .page-project .brand span { display: none; }
   .page-project .project-brand-logo { display: block; width: 32px; height: auto; }
   .page-project .project-content { display: contents; }
@@ -797,9 +859,11 @@
   }
 }
 
-.stack { touch-action: none; cursor: grab; }
-.stack:active { cursor: grabbing; }
-.stack button { cursor: inherit; }
+@media (max-width: 800px) {
+  .stack { touch-action: none; cursor: grab; }
+  .stack:active { cursor: grabbing; }
+  .stack button { cursor: inherit; }
+}
 .page-services .good-card,
 .page-services .good-card.current {
   border: 1px solid rgb(255 255 255 / 12%);
@@ -883,39 +947,11 @@
 @media (prefers-reduced-motion: reduce) {
   .page-services .good-card .artwork { animation: none; }
 }
-@media (min-width: 801px) {
-  .page-services .goods-row { overflow: visible; }
-  .page-services .good-card:not(.current) { visibility: visible; }
-  .page-services .good-card[data-offset="-3"],
-  .page-services .good-card[data-offset="3"] { visibility: hidden; }
-  .page-services .good-card,
-  .page-services .good-card:hover,
-  .page-services .good-card:focus-visible {
-    transform: translateX(calc(var(--display-offset) * min(26.4vw, 380px))) scale(var(--preview-scale));
-    border-radius: 24px;
-    background: #ffffff55;
-    box-shadow: 0 22px 42px #00000055;
-  }
-  .page-services .good-card[data-offset="-2"] .artwork,
-  .page-services .good-card[data-offset="2"] .artwork { opacity: 0.5; }
-  .page-services .good-card[data-offset="-2"],
-  .page-services .good-card[data-offset="2"] {
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
-  }
-  .page-services .good-card[data-offset="-1"],
-  .page-services .good-card[data-offset="1"] {
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
-  }
-  .page-services .good-card.current,
-  .page-services .good-card.current:hover,
-  .page-services .good-card.current:focus-visible { transform: scale(1); }
-}
 @media (max-width: 800px) {
-  .page-services .goods-row { overflow: visible; touch-action: pan-y; }
+  .page-services .goods-row { overflow: visible; touch-action: none; }
+  .page-services .goods-row .artwork img { -webkit-user-drag: none; user-select: none; }
+  .page-services .goods-row.slide-forward { --slide-direction: 1; }
+  .page-services .goods-row.slide-backward { --slide-direction: -1; }
   .page-services .goods-row .good-card:not(.current) { visibility: hidden; }
   .page-services .goods-row.slide-moving.slide-forward .good-card[data-offset="-1"],
   .page-services .goods-row.slide-moving.slide-backward .good-card[data-offset="1"] {
@@ -930,8 +966,10 @@
   .page-services .good-card.current:hover,
   .page-services .good-card.current:focus-visible { transform: translateX(0); }
 }
-.page-services .good-card,
-.page-services .good-card.current { border-radius: 24px; }
+@media (max-width: 800px) {
+  .page-services .good-card,
+  .page-services .good-card.current { border-radius: 24px; }
+}
 @keyframes goods-slide-out {
   from { transform: translateX(0) scale(1); opacity: 1; }
   to { transform: translateX(calc(var(--slide-direction) * -120%)) scale(0.65); opacity: 0; }
@@ -940,5 +978,25 @@
   from { transform: translateX(calc(var(--slide-direction) * 120%)) scale(0.65); opacity: 0; }
   to { transform: translateX(0) scale(1); opacity: 1; }
 }
-.page-services .modal-close { z-index: 2; }
-.page-services .good-card .artwork { opacity: 1; }
+@media (max-width: 800px) {
+  .page-services .modal-close { z-index: 2; }
+  .page-services .good-card .artwork { opacity: 1; }
+}
+
+/* PC geometry from the checkpoint before the mobile header changes. */
+@media (min-width: 801px) {
+  .wheel button .artwork {
+    transform: scaleX(var(--face-direction)) scale(var(--front-scale));
+  }
+  .wheel button:hover .artwork,
+  .wheel button:focus-visible .artwork {
+    transform: scaleX(var(--face-direction)) scale(1.235);
+  }
+}
+/* Mobile retains the taller, wider cards requested after that checkpoint. */
+@media (max-width: 800px) {
+  .page-archive .wheel button {
+    width: calc(var(--scene-width) * 0.0809);
+    height: calc(var(--scene-width) * 0.18);
+  }
+}
