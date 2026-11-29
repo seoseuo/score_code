@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Artwork from "../components/Artwork";
 import { projects, number } from "../data/content";
 
@@ -26,6 +26,8 @@ export default function WorkPage({
   filter,
   setFilter,
 }) {
+  const drag = useRef(null);
+  const suppressClick = useRef(false);
   const [departing, setDeparting] = useState(null);
   const [pending, setPending] = useState(null);
   const active = pending || current;
@@ -56,7 +58,29 @@ export default function WorkPage({
   };
   return (
     <main className="work-stage">
-      <div className="stack" aria-label="Projects">
+      <div className="stack" aria-label="Projects"
+        onPointerDown={(event) => {
+          if (event.button !== 0) return;
+          drag.current = { y: event.clientY, start: event.clientY, index: selectedPosition };
+          suppressClick.current = false;
+          event.target.setPointerCapture(event.pointerId);
+        }}
+        onPointerMove={(event) => {
+          if (!drag.current || workItems.length < 2) return;
+          if (Math.abs(event.clientY - drag.current.start) > 8) suppressClick.current = true;
+          const steps = Math.trunc((event.clientY - drag.current.y) / 65);
+          if (!steps) return;
+          drag.current.index = ((drag.current.index + steps) % workItems.length + workItems.length) % workItems.length;
+          drag.current.y += steps * 65;
+          setDeparting({ project: active, direction: Math.sign(steps) });
+          select(workItems[drag.current.index]);
+        }}
+        onPointerUp={() => { drag.current = null; }}
+        onPointerCancel={() => { drag.current = null; }}
+        onClickCapture={(event) => {
+          if (suppressClick.current) { event.stopPropagation(); suppressClick.current = false; }
+        }}
+      >
         <code className="stack-label">
           (
           {number(
@@ -68,6 +92,7 @@ export default function WorkPage({
         </code>
         {departing && (
           <div
+            key={departing.project.title + departing.direction}
             className={`stack-card stack-departing ${departing.direction < 0 ? "is-previous" : ""}`}
             style={{ "--index": 0 }}
             aria-hidden="true"

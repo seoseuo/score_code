@@ -37,13 +37,10 @@ export const projects = [
     image: "/assets/work/detail-page.jpg",
   },
 ];
-export const goods = [
-  {
-    title: "Water Bottle",
-    ko: "물병",
-    image: "/assets/goods/water-bottle.png",
-  },
-  { title: "Notebook", ko: "노트", image: "/assets/goods/notebook.png" },
-  { title: "T-shirt", ko: "티셔츠", image: "/assets/goods/t-shirt.png" },
-];
+export const goods = Array.from({ length: 4 }, (_, index) => ({
+  id: index,
+  title: "Water Bottle",
+  ko: "물병",
+  image: "/assets/goods/water-bottle.png",
+}));
 export const number = (i) => String(i + 1).padStart(2, "0");

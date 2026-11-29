@@ -204,7 +204,7 @@ code {
   min-height: 650px;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #fff 45%, #f3f3f1);
+  background: #fff url('./Work — ig.jpg') center / cover no-repeat;
 }
 .stack {
   position: absolute;
@@ -337,7 +337,7 @@ code {
   min-height: 650px;
   overflow: hidden;
   position: relative;
-  background: linear-gradient(130deg, #f0f1fb, #eefaf7 60%, #fff0f0);
+  background: #eef1f4 url('/assets/work/Archive — ig.jpg') center / cover no-repeat;
 }
 .archive-intro {
   position: absolute;

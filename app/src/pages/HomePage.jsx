@@ -26,9 +26,11 @@ export default function HomePage({ goProject }) {
       <div className="home-contact">
         Talk to us.
         <br />
-        <a href="mailto:scoreandcode@gmail.com">Email</a> / Instagram
+        <a href="mailto:scoreandcode@gmail.com">Email</a> / <a href="https://www.instagram.com/scoreandcode/" target="_blank" rel="noopener noreferrer">Instagram</a>
       </div>
-      <img className="home-corner-logo" src="/assets/work/logo.svg" alt="" aria-hidden="true" />
+      <a className="home-corner-logo" href="https://www.instagram.com/scoreandcode/" target="_blank" rel="noopener noreferrer" aria-label="Score & Code Instagram 열기">
+        <img src="/assets/work/logo.svg" alt="" />
+      </a>
     </main>
   );
 }
