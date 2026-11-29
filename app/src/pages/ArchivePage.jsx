@@ -14,27 +14,39 @@ export default function ArchivePage({
 }) {
   const rotation = useRef(0);
   const cards = useRef([]);
+  const drag = useRef(null);
+  const suppressClick = useRef(false);
+  const inertiaFrame = useRef(null);
   const [hovered, setHovered] = useState(false);
 
   const rotate = (amount) => {
     rotation.current += amount;
-    const mobile = window.innerWidth <= 800;
     cards.current.forEach((card, i) => {
       if (!card) return;
       const angle = (i * Math.PI * 2) / WHEEL_ITEM_COUNT + rotation.current;
-      const depth = (Math.cos(angle) + 1) / 2;
       card.style.setProperty("--rotation", `${(angle * 180) / Math.PI}deg`);
-      card.style.setProperty(
-        "--inverse-rotation",
-        `${(-angle * 180) / Math.PI}deg`,
-      );
-      if (mobile) {
-        card.style.left = `${50 + Math.sin(angle) * 47}%`;
-        card.style.top = `${50 + Math.cos(angle) * 39}%`;
-        card.style.setProperty("--mobile-scale", 0.65 + depth * 0.35);
-        card.style.zIndex = Math.round(depth * 100);
-      }
+      card.style.setProperty("--face-direction", Math.cos(angle) < 0 ? -1 : 1);
     });
+  };
+
+  useEffect(() => {
+    if (animate) cancelAnimationFrame(inertiaFrame.current);
+    return () => cancelAnimationFrame(inertiaFrame.current);
+  }, [animate]);
+
+  const startInertia = (velocity) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let previous;
+    const tick = (time) => {
+      if (previous !== undefined) {
+        const elapsed = Math.min(time - previous, 32);
+        rotate(velocity * elapsed);
+        velocity *= Math.exp(-elapsed / 325);
+      }
+      previous = time;
+      if (Math.abs(velocity) > 0.00002) inertiaFrame.current = requestAnimationFrame(tick);
+    };
+    inertiaFrame.current = requestAnimationFrame(tick);
   };
 
   useEffect(() => {
@@ -49,7 +61,7 @@ export default function ArchivePage({
     const tick = (time) => {
       if (previous !== undefined)
         rotate(
-          (time - previous) * (window.innerWidth > 800 ? -0.00055 : 0.00012),
+          (time - previous) * (window.innerWidth > 800 ? 0.00055 : 0.00012),
         );
       previous = time;
       frame = requestAnimationFrame(tick);
@@ -61,12 +73,9 @@ export default function ArchivePage({
   return (
     <main
       className="archive-stage"
-      onWheel={(event) => {
-        if (!animate) rotate(event.deltaY * 0.002);
-      }}
     >
       <div className="archive-intro">
-        <img
+        <a href="#home" aria-label="메인으로 이동"><img
           className="archive-thumb"
           src="/assets/work/thumb.svg"
           alt=""
@@ -76,17 +85,54 @@ export default function ArchivePage({
           src={current.image}
           label={current.title}
           className="archive-mobile-thumb"
-        />
+        /></a>
         <code>
           {number(selected)} — {current.title}
         </code>
       </div>
-      <div className="wheel">
+      <div
+        className={`wheel${!animate ? " wheel-draggable" : ""}`}
+        onPointerDown={(event) => {
+          if (animate || (event.pointerType === "mouse" && event.button !== 0)) return;
+          cancelAnimationFrame(inertiaFrame.current);
+          drag.current = { x: event.clientX, startX: event.clientX, moved: false, time: event.timeStamp, velocity: 0 };
+          suppressClick.current = false;
+          event.target.setPointerCapture(event.pointerId);
+        }}
+        onPointerMove={(event) => {
+          if (!drag.current) return;
+          const delta = event.clientX - drag.current.x;
+          const elapsed = Math.max(event.timeStamp - drag.current.time, 1);
+          if (Math.abs(event.clientX - drag.current.startX) > 4) drag.current.moved = true;
+          if (drag.current.moved) {
+            rotate(delta * 0.005);
+            drag.current.velocity = delta * 0.005 / elapsed;
+          }
+          drag.current.x = event.clientX;
+          drag.current.time = event.timeStamp;
+        }}
+        onPointerUp={(event) => {
+          if (drag.current) {
+            suppressClick.current = drag.current.moved;
+            if (drag.current.moved && event.timeStamp - drag.current.time < 80) {
+              startInertia(Math.max(-0.015, Math.min(0.015, drag.current.velocity)));
+            }
+          }
+          drag.current = null;
+        }}
+        onPointerCancel={() => { drag.current = null; }}
+        onClickCapture={(event) => {
+          if (suppressClick.current) {
+            event.preventDefault();
+            event.stopPropagation();
+            suppressClick.current = false;
+          }
+        }}
+      >
         <div className="wheel-ring">
           {Array.from({ length: WHEEL_ITEM_COUNT }, (_, i) => {
             const angle =
               (i * Math.PI * 2) / WHEEL_ITEM_COUNT + rotation.current;
-            const depth = (Math.cos(angle) + 1) / 2;
             return (
               <button
                 key={i}
@@ -96,12 +142,8 @@ export default function ArchivePage({
                 onMouseEnter={() => setHovered(true)}
                 onMouseLeave={() => setHovered(false)}
                 style={{
-                  left: `${50 + Math.sin(angle) * 47}%`,
-                  top: `${50 + Math.cos(angle) * 39}%`,
-                  zIndex: Math.round(depth * 100),
-                  "--mobile-scale": 0.65 + depth * 0.35,
+                  "--face-direction": Math.cos(angle) < 0 ? -1 : 1,
                   "--rotation": `${(angle * 180) / Math.PI}deg`,
-                  "--inverse-rotation": `${(-angle * 180) / Math.PI}deg`,
                 }}
                 onClick={() => goProject(i % projects.length)}
                 aria-label={`Select ${projects[i % projects.length].title}`}

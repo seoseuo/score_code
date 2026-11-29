@@ -4,7 +4,10 @@ export default function Header({ page, bag }) {
       {page === "work" && (
         <nav className="work-navigation" aria-label="Work navigation">
           <a href="#home" aria-label="Score & Code 홈">
-            <img src="/assets/chips/WORK.svg" alt="" />
+            <picture>
+              <source media="(max-width: 800px)" srcSet="/assets/chips/M.WORK.svg" />
+              <img src="/assets/chips/WORK.svg" alt="" />
+            </picture>
           </a>
           <a href="#archive" aria-label="Archive">
             <img src="/assets/chips/ARCHIVE.svg" alt="" />
@@ -19,6 +22,9 @@ export default function Header({ page, bag }) {
       )}
       <a className="brand" href="#home">
         <span>score&amp;code</span>
+        {page === "home" && (
+          <img className="home-brand-logo" src="/assets/work/logo.svg" alt="" />
+        )}
         {page === "project" && (
           <img
             className="project-brand-logo"
