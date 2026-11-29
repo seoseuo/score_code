@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Artwork from "../components/Artwork";
 import { projects, number } from "../data/content";
 
@@ -27,6 +27,10 @@ export default function WorkPage({
   setFilter,
 }) {
   const drag = useRef(null);
+  const stage = useRef(null);
+  const moveRef = useRef(null);
+  const wheelDelta = useRef(0);
+  const lastWheel = useRef(0);
   const suppressClick = useRef(false);
   const [departing, setDeparting] = useState(null);
   const [pending, setPending] = useState(null);
@@ -53,27 +57,41 @@ export default function WorkPage({
     if (departing || workItems.length < 2) return;
     const index =
       (selectedPosition + direction + workItems.length) % workItems.length;
-    setDeparting({ project: active, direction });
+    setDeparting({ project: direction < 0 ? workItems[index] : active, direction });
     select(workItems[index]);
   };
+  moveRef.current = move;
+  useEffect(() => {
+    const element = stage.current;
+    const onWheel = (event) => {
+      if (window.innerWidth <= 800 || event.ctrlKey) return;
+      event.preventDefault();
+      if (Date.now() - lastWheel.current < 1100) return;
+      wheelDelta.current += event.deltaY;
+      if (Math.abs(wheelDelta.current) < 35) return;
+      moveRef.current(Math.sign(wheelDelta.current));
+      wheelDelta.current = 0;
+      lastWheel.current = Date.now();
+    };
+    element.addEventListener("wheel", onWheel, { passive: false });
+    return () => element.removeEventListener("wheel", onWheel);
+  }, []);
   return (
-    <main className="work-stage">
-      <div className="stack" aria-label="Projects"
+    <main className="work-stage" ref={stage}>
+      <div className={`stack${departing?.direction < 0 ? " stack-reversing" : ""}`} aria-label="Projects"
         onPointerDown={(event) => {
-          if (event.button !== 0) return;
+          if (window.innerWidth > 800 || event.button !== 0) return;
           drag.current = { y: event.clientY, start: event.clientY, index: selectedPosition };
           suppressClick.current = false;
           event.target.setPointerCapture(event.pointerId);
         }}
         onPointerMove={(event) => {
-          if (!drag.current || workItems.length < 2) return;
+          if (!drag.current || departing || workItems.length < 2) return;
           if (Math.abs(event.clientY - drag.current.start) > 8) suppressClick.current = true;
           const steps = Math.trunc((event.clientY - drag.current.y) / 65);
           if (!steps) return;
-          drag.current.index = ((drag.current.index + steps) % workItems.length + workItems.length) % workItems.length;
-          drag.current.y += steps * 65;
-          setDeparting({ project: active, direction: Math.sign(steps) });
-          select(workItems[drag.current.index]);
+          drag.current.y = event.clientY;
+          move(Math.sign(steps));
         }}
         onPointerUp={() => { drag.current = null; }}
         onPointerCancel={() => { drag.current = null; }}
