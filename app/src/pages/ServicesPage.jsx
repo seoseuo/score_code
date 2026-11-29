@@ -21,6 +21,9 @@ export default function ServicesPage({
   useEffect(() => () => window.clearTimeout(slideTimer.current), []);
   const advance = (steps = 1) => {
     if (slidePhase !== "idle") return;
+    const nextPosition = Math.max(0, Math.min(goods.length - 1, position + steps));
+    if (nextPosition === position) return;
+    steps = nextPosition - position;
     setSlideDirection(Math.sign(steps));
     setPosition((value) => value + steps);
     setGood((value) => (value + steps + goods.length) % goods.length);
@@ -58,10 +61,9 @@ export default function ServicesPage({
           advance(event.deltaX > 0 ? 1 : -1);
         }}
       >
-        {Array.from({ length: 7 }, (_, slot) => position + slot - 3).map((sequence) => {
+        {goods.map((item, sequence) => {
           const offset = sequence - position;
-          const i = ((sequence % goods.length) + goods.length) % goods.length;
-          const item = goods[i];
+          const i = sequence;
           return (
           <button
             key={sequence}
