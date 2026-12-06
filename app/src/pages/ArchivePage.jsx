@@ -26,6 +26,7 @@ export default function ArchivePage({
   const drag = useRef(null);
   const suppressClick = useRef(false);
   const inertiaFrame = useRef(null);
+  const wheelExpanded = useRef(false);
   const [hovered, setHovered] = useState(false);
 
   const rotate = (amount) => {
@@ -34,7 +35,7 @@ export default function ArchivePage({
       if (!card) return;
       const angle = (i * Math.PI * 2) / WHEEL_ITEM_COUNT + rotation.current;
       card.style.setProperty("--rotation", `${(angle * 180) / Math.PI}deg`);
-      card.style.setProperty("--front-scale", frontScale(angle));
+      card.style.setProperty("--front-scale", isMobileArchive() || wheelExpanded.current ? frontScale(angle) : 1);
       card.style.setProperty("--face-direction", Math.cos(angle) < 0 ? -1 : 1);
     });
   };
@@ -74,7 +75,7 @@ export default function ArchivePage({
     const tick = (time) => {
       if (previous !== undefined)
         rotate(
-          (mobile ? Math.min(time - previous, 64) : time - previous) * (mobile ? -0.00012 : -0.00055),
+          (mobile ? Math.min(time - previous, 64) : time - previous) * -0.00012,
         );
       previous = time;
       frame = requestAnimationFrame(tick);
@@ -118,6 +119,11 @@ export default function ArchivePage({
       </div>
       <div
         className={`wheel${!animate ? " wheel-draggable" : ""}`}
+        onWheel={(event) => {
+          if (isMobileArchive() || event.ctrlKey || !event.deltaY) return;
+          wheelExpanded.current = event.deltaY < 0;
+          rotate(0);
+        }}
         onPointerDown={(event) => {
           if (animate || (event.pointerType === "mouse" && event.button !== 0)) return;
           cancelAnimationFrame(inertiaFrame.current);
@@ -171,7 +177,7 @@ export default function ArchivePage({
                 onPointerLeave={() => setHovered(false)}
                 style={{
                   "--face-direction": Math.cos(angle) < 0 ? -1 : 1,
-                  "--front-scale": frontScale(angle),
+                  "--front-scale": isMobileArchive() ? frontScale(angle) : 1,
                   "--rotation": `${(angle * 180) / Math.PI}deg`,
                 }}
                 onClick={() => goProject(i % projects.length)}
