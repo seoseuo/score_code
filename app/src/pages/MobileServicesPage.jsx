@@ -9,18 +9,18 @@ export default function MobileServicesPage({
   setModal,
   color,
   setColor,
-  setBag,
+  addToBag,
 }) {
   const [position, setPosition] = useState(good);
   const gesture = useRef(null);
   const [slidePhase, setSlidePhase] = useState("idle");
-  const [slideDirection, setSlideDirection] = useState(1);
   const slideTimer = useRef(null);
   const suppressClick = useRef(false);
+  const [dragX, setDragX] = useState(0);
+  const [dragging, setDragging] = useState(false);
   useEffect(() => () => window.clearTimeout(slideTimer.current), []);
   const advance = (steps = 1) => {
     if (slidePhase !== "idle" || goods.length < 2) return;
-    setSlideDirection(Math.sign(steps));
     const nextPosition = position + steps;
     setPosition(nextPosition);
     setGood(((nextPosition % goods.length) + goods.length) % goods.length);
@@ -29,16 +29,18 @@ export default function MobileServicesPage({
   };
   return (
     <main className="services-stage">
-      <div className={`goods-row slide-${slidePhase} ${slideDirection > 0 ? "slide-forward" : "slide-backward"}`}
+      <div className={`goods-row slide-${slidePhase}${dragging ? " is-dragging" : ""}`} style={{ "--drag-x": `${dragX}px` }}
         onPointerDown={(event) => {
           if (event.pointerType === "mouse" && event.button !== 0) return;
           if (slidePhase !== "idle") return;
           gesture.current = { x: event.clientX, y: event.clientY };
+          setDragging(true);
           suppressClick.current = false;
           const target = event.target.closest(".good-card") || event.currentTarget;
           target.setPointerCapture(event.pointerId);
         }}
         onDragStart={(event) => event.preventDefault()}
+        onPointerMove={(event) => { if (gesture.current) setDragX(event.clientX - gesture.current.x); }}
         onPointerUp={(event) => {
           if (!gesture.current) return;
           const dx = event.clientX - gesture.current.x;
@@ -48,19 +50,18 @@ export default function MobileServicesPage({
             advance(dx < 0 ? 1 : -1);
           }
           gesture.current = null;
+          setDragging(false);
+          setDragX(0);
         }}
-        onPointerCancel={() => { gesture.current = null; }}
+        onPointerCancel={() => { gesture.current = null; setDragging(false); setDragX(0); }}
         onClickCapture={(event) => {
           if (suppressClick.current) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; }
         }}
       >
-        {goods.map((item, sequence) => {
-          const currentIndex = ((position % goods.length) + goods.length) % goods.length;
-          const previousIndex = ((position - slideDirection) % goods.length + goods.length) % goods.length;
-          const offset = sequence === currentIndex ? 0
-            : slidePhase === "moving" && sequence === previousIndex ? -slideDirection
-            : sequence - currentIndex;
-          const i = sequence;
+        {[-2, -1, 0, 1, 2].map((offset) => {
+          const sequence = position + offset;
+          const i = ((position + offset) % goods.length + goods.length) % goods.length;
+          const item = goods[i];
           return (
           <button
             key={sequence}
@@ -72,9 +73,9 @@ export default function MobileServicesPage({
               "--preview-scale": Math.abs(offset) === 0 ? 1 : Math.abs(offset) === 1 ? 0.5 : 0.35,
               "--preview-opacity": Math.abs(offset) >= 3 ? 0 : Math.abs(offset) === 2 ? 0.5 : 1,
             }}
-            tabIndex={offset !== 0 ? -1 : 0}
-            aria-hidden={offset !== 0 ? true : undefined}
-            onClick={() => { if (offset === 0) setModal(true); }}
+            tabIndex={Math.abs(offset) > 1 ? -1 : 0}
+            aria-hidden={Math.abs(offset) > 1 ? true : undefined}
+            onClick={() => { if (offset === 0) setModal(true); else advance(offset); }}
           >
             <Artwork src={item.image} label={item.title} />
             <span>
@@ -136,15 +137,12 @@ export default function MobileServicesPage({
               <div className="modal-actions">
                 <button
                   onClick={() => {
-                    setBag((b) => b + 1);
+                    addToBag(goods[good].id, color);
                     setModal(false);
                   }}
                 >
                   문의함에 담기
                 </button>
-                <a href="mailto:scoreandcode@gmail.com?subject=Score%20%26%20Code%20Goods">
-                  이메일 문의
-                </a>
               </div>
             </div>
           </section>

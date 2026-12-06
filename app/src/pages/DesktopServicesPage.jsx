@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Artwork from "../components/Artwork";
 import { goods, number } from "../data/content";
 
@@ -9,37 +9,27 @@ export default function DesktopServicesPage({
   setModal,
   color,
   setColor,
-  setBag,
+  addToBag,
 }) {
   const [position, setPosition] = useState(good);
-  const stage = useRef(null);
-  const lastWheel = useRef(0);
-  const wheelDelta = useRef(0);
+  const gesture = useRef(null);
+  const suppressClick = useRef(false);
+  const [dragX, setDragX] = useState(0);
+  const [dragging, setDragging] = useState(false);
   const advance = (steps = 1) => {
     const next = Math.max(0, position + steps);
     setPosition(next);
     setGood(next % goods.length);
   };
-  const advanceRef = useRef(advance);
-  advanceRef.current = advance;
-  useEffect(() => {
-    const element = stage.current;
-    const onWheel = (event) => {
-      if (modal || event.ctrlKey) return;
-      event.preventDefault();
-      if (Date.now() - lastWheel.current < 550) return;
-      wheelDelta.current += Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
-      if (Math.abs(wheelDelta.current) < 35) return;
-      advanceRef.current(Math.sign(wheelDelta.current));
-      wheelDelta.current = 0;
-      lastWheel.current = Date.now();
-    };
-    element.addEventListener("wheel", onWheel, { passive: false });
-    return () => element.removeEventListener("wheel", onWheel);
-  }, [modal]);
   return (
-    <main className="services-stage" ref={stage}>
-      <div className="goods-row">
+    <main className="services-stage">
+      <div className={`goods-row${dragging ? " is-dragging" : ""}`} style={{ "--drag-x": `${dragX}px` }}
+        onPointerDown={(event) => { if (event.button !== 0) return; gesture.current = event.clientX; setDragging(true); suppressClick.current = false; event.target.setPointerCapture(event.pointerId); }}
+        onPointerMove={(event) => { if (gesture.current == null) return; const dx = event.clientX - gesture.current; if (Math.abs(dx) > 8) suppressClick.current = true; setDragX(dx); }}
+        onPointerUp={(event) => { if (gesture.current != null && Math.abs(event.clientX - gesture.current) > 40) advance(event.clientX < gesture.current ? 1 : -1); gesture.current = null; setDragging(false); setDragX(0); }}
+        onPointerCancel={() => { gesture.current = null; setDragging(false); setDragX(0); }}
+        onDragStart={(event) => event.preventDefault()}
+        onClickCapture={(event) => { if (suppressClick.current) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}>
         {Array.from({ length: 7 }, (_, slot) => position + slot - 3).filter((sequence) => sequence >= 0).map((sequence) => {
           const offset = sequence - position;
           const i = ((sequence % goods.length) + goods.length) % goods.length;
@@ -126,15 +116,12 @@ export default function DesktopServicesPage({
               <div className="modal-actions">
                 <button
                   onClick={() => {
-                    setBag((b) => b + 1);
+                    addToBag(goods[good].id, color);
                     setModal(false);
                   }}
                 >
                   문의함에 담기
                 </button>
-                <a href="mailto:scoreandcode@gmail.com?subject=Score%20%26%20Code%20Goods">
-                  이메일 문의
-                </a>
               </div>
             </div>
           </section>

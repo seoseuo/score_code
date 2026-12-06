@@ -4,6 +4,7 @@ export default function Header({ page, bag }) {
       {page === "work" && (
         <nav className="work-navigation" aria-label="Work navigation">
           <a href="#home" aria-label="Score & Code 홈">
+            <span className="work-wordmark"><img src="/assets/work/scoreandcode-wordmark-black.svg" alt="" /></span>
             <picture>
               <source media="(max-width: 800px)" srcSet="/assets/chips/M.WORK.svg" />
               <img src="/assets/chips/WORK.svg" alt="" />
@@ -32,12 +33,15 @@ export default function Header({ page, bag }) {
             alt=""
           />
         )}
-        {page === "services" && (
+        {(page === "services" || page === "bag" || page === "order") && (
           <img
             className="services-brand-logo"
             src="/assets/work/logo.svg"
             alt=""
           />
+        )}
+        {page === "archive" && (
+          <img className="archive-brand-logo" src="/assets/work/logo.svg" alt="" />
         )}
         {page === "about" && (
           <img
@@ -75,7 +79,7 @@ export default function Header({ page, bag }) {
             {item}
           </a>
         ))}
-        {page === "services" && <span className="bag">BAG {bag}</span>}
+        {(page === "services" || page === "bag" || page === "order") && <a className="bag" href="#bag" aria-label={`장바구니, ${bag}개`}>BAG {bag}</a>}
       </nav>
     </header>
   );

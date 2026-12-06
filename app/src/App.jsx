@@ -7,6 +7,8 @@ import ProjectPage from "./pages/ProjectPage";
 import ArchivePage from "./pages/ArchivePage";
 import ServicesPage from "./pages/ServicesPage";
 import AboutPage from "./pages/AboutPage";
+import BagPage from "./pages/BagPage";
+import OrderPage from "./pages/OrderPage";
 
 export default function App() {
   const [page, setPage] = useState("home");
@@ -15,14 +17,21 @@ export default function App() {
   const [good, setGood] = useState(0);
   const [modal, setModal] = useState(false);
   const [color, setColor] = useState("Silver");
-  const [bag, setBag] = useState(0);
+  const [bag, setBag] = useState(() => {
+    try { const saved = JSON.parse(localStorage.getItem("score-code-bag") || "[]"); return Array.isArray(saved) ? saved : []; } catch { return []; }
+  });
+  useEffect(() => { try { localStorage.setItem("score-code-bag", JSON.stringify(bag)); } catch { /* Continue in memory if storage is unavailable. */ } }, [bag]);
+  const addToBag = (id, itemColor) => setBag((items) => {
+    const found = items.find((item) => item.id === id && item.color === itemColor);
+    return found ? items.map((item) => item === found ? { ...item, quantity: item.quantity + 1 } : item) : [...items, { id, color: itemColor, quantity: 1 }];
+  });
   const [animate, setAnimate] = useState(true);
 
   useEffect(() => {
     const sync = () => {
       const [name, index] = window.location.hash.slice(1).split("/");
       setPage(
-        ["work", "project", "archive", "services", "about"].includes(name)
+        ["work", "project", "archive", "services", "about", "bag", "order"].includes(name)
           ? name
           : "home",
       );
@@ -60,7 +69,7 @@ export default function App() {
 
   return (
     <div className={`site page-${page}`}>
-      <Header page={page} bag={bag} />
+      <Header page={page} bag={bag.reduce((sum, item) => sum + item.quantity, 0)} />
       {page === "home" && <HomePage goProject={goProject} />}
       {page === "work" && (
         <WorkPage
@@ -93,10 +102,12 @@ export default function App() {
       )}
       {page === "services" && (
         <ServicesPage
-          {...{ good, setGood, modal, setModal, color, setColor, setBag }}
+          {...{ good, setGood, modal, setModal, color, setColor, addToBag }}
         />
       )}
       {page === "about" && <AboutPage />}
+      {page === "bag" && <BagPage items={bag} setItems={setBag} />}
+      {page === "order" && <OrderPage items={bag} />}
     </div>
   );
 }
