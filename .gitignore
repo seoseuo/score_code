@@ -8,8 +8,11 @@ dist
 # 이미지 작업용 목록 (사이트에서 사용하지 않음)
 app/src/assets/works/*.csv
 
-# 디자인 시안 (로컬에만 보관)
+# 디자인 시안과 작업 메모 (로컬에만 보관)
 ui_ref/
+/AGENTS.md
+/todo.md
+app/src/assets/works/README.md
 
 # 환경 변수와 키
 .env
