@@ -716,7 +716,7 @@
   },
   {
     "category": "GRAPHIC",
-    "visible": "Y",
+    "visible": "N",
     "title": "GoingSeventeen",
     "number": 7,
     "name": "Going Seventeen Festival 2027",
@@ -1328,6 +1328,17 @@
         "figmaSize": "243x174",
         "originalSize": "4096x2304",
         "notes": ""
+      },
+      {
+        "file": "PAGE/Home/ScrubDaddy_07_forHome.webp",
+        "sizeGroup": "landscape-3x2",
+        "widthPx": 1440,
+        "heightPx": 960,
+        "sizeKb": 176,
+        "figmaCaption": "스크럽 대디 럭키박스 (배경 투명)",
+        "figmaSize": "",
+        "originalSize": "15872x15872",
+        "notes": "홈 전용, 투명 배경 유지"
       }
     ]
   },
@@ -1778,6 +1789,28 @@
         "figmaSize": "1440x900",
         "originalSize": "1585x992",
         "notes": ""
+      },
+      {
+        "file": "PAGE/Archive/Archive_10_alt.webp",
+        "sizeGroup": "card-archive",
+        "widthPx": 720,
+        "heightPx": 960,
+        "sizeKb": 64,
+        "figmaCaption": "카드 10 대체 · SeoulSpringFestival",
+        "figmaSize": "",
+        "originalSize": "",
+        "notes": "GoingSeventeen 비공개 동안 사용"
+      },
+      {
+        "file": "PAGE/Archive/Archive_18_alt.webp",
+        "sizeGroup": "card-archive",
+        "widthPx": 720,
+        "heightPx": 960,
+        "sizeKb": 90,
+        "figmaCaption": "카드 18 대체 · ArirangGutgeori",
+        "figmaSize": "",
+        "originalSize": "",
+        "notes": "GoingSeventeen 비공개 동안 사용"
       }
     ]
   }

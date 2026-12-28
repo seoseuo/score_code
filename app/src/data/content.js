@@ -43,7 +43,7 @@ const workImages = byId.Work.images;
 const archiveImages = byId.Archive.images;
 
 export const homeArtworks = [
-  [byId.ScrubDaddy, byId.ScrubDaddy.images[6], "Package · POP display"],
+  [byId.ScrubDaddy, homeImages[5], "Package · POP display"],
   [byId.SeoulSpringFestival, homeImages[2], "Key visual · Poster"],
   [byId.VaxineDaelimChanggo, homeImages[0], "Key visual · Exhibition poster"],
   [byId.AirstarAvenue, homeImages[1], "Key visual · Banner design"],
@@ -98,8 +98,20 @@ const archiveOrder = [
   "SLEEKGLOW",
 ];
 
+// Prints that take over a slot while the work it belongs to is hidden:
+// slot index → [work, position in the Archive images].
+const archiveStandIns = {
+  9: ["SeoulSpringFestival", 29],
+  17: ["ArirangGutgeori", 30],
+};
+
 export const archiveCards = archiveOrder
-  .map((id, index) => ({ project: byId[id], src: archiveImages[index].src }))
+  .map((id, index) => {
+    const card = { project: byId[id], src: archiveImages[index].src };
+    if (isVisible(card) || !archiveStandIns[index]) return card;
+    const [standInId, image] = archiveStandIns[index];
+    return { project: byId[standInId], src: archiveImages[image].src };
+  })
   .filter(isVisible);
 
 export const goods = Array.from({ length: 4 }, (_, index) => ({

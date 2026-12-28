@@ -225,7 +225,7 @@ export default function ArchivePage({
         <h1>{animate ? "Animate" : "Scroll"}</h1>
         <div>
           <button onClick={() => changeProject(-1)}>←</button>{" "}
-          {twoDigits(current.number)} / {twoDigits(projects.length)}{" "}
+          {twoDigits(current.number)} / {twoDigits(projects.at(-1).number)}{" "}
           <button onClick={() => changeProject(1)}>→</button> &nbsp; Score &amp;
           Code — Archive / Playground
         </div>
