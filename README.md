@@ -18,13 +18,30 @@ npm run dev
 
 - `src/pages/`: 화면별 구성
 - `src/components/`: 여러 화면에서 사용하는 컴포넌트
-- `src/data/content.js`: 프로젝트와 굿즈 정보 및 이미지 경로
-- `src/index.css`: 공통 및 화면별 스타일
-- `src/styles/experience.css`: 화면별 인터랙션과 반응형 스타일
+- `src/hooks/`: 화면 크기 판별, 스크롤, 장바구니 등 공통 동작
+- `src/data/projects.json`: 작품 번호, 이름, 분류, 이미지 목록
+- `src/data/projectDetails.js`: 상세 페이지 설명, 이미지 배치와 목차
+- `src/data/content.js`: 위 데이터를 화면별 목록으로 구성
+- `src/assets/works/`: 작품 이미지(WebP)
+- `src/styles/`: 공통(`base.css`) 및 화면별 스타일
 - `src/App.jsx`: 화면 전환과 공통 상태
 
-## 이미지 추가
+## 작품 수정
 
-이미지는 `public/assets/`에 저장합니다. 프로젝트 썸네일과 굿즈 이미지 경로는 `src/data/content.js`에서 변경할 수 있습니다. 프로젝트 상세 이미지는 `public/assets/projects/01/01.jpg`처럼 프로젝트 번호 폴더에 `01.jpg`부터 `05.jpg`까지 넣습니다. 파일이 없으면 이미지 대신 이름이 표시됩니다. About 영상의 인스타그램 링크는 `src/pages/AboutPage.jsx`의 `INSTAGRAM_URL`에 설정합니다.
+작품 정보는 `src/data/projects.json`에서 수정합니다. 이미지는 `src/assets/works/`에 넣고 `images[].file`에 그 폴더 기준 경로를 적습니다.
+
+- `number`, `name`: 화면에 표시되는 번호와 이름
+- `"visible": "N"`: 작품 숨기기
+- `"link": "N"`: 클릭해도 상세 페이지로 이동하지 않기
+
+로고와 배경 등 그 밖의 이미지는 `public/assets/`에 있습니다. 이메일과 인스타그램 주소는 `src/data/contact.js`에서 바꿉니다.
+
+## Render 배포
+
+빌드에 필요한 파일은 모두 `app/` 안에 있습니다. Static Site 기준 설정값입니다.
+
+- Root Directory: `app`
+- Build Command: `npm ci && npm run build`
+- Publish Directory: `dist`
 
 코드 형식은 `npm run format`으로 정리할 수 있습니다.

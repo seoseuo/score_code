@@ -1,7 +1,7 @@
-import catalog from "../../../projects.json";
+import catalog from "./projects.json";
 import { projectDetails } from "./projectDetails";
 
-const assets = import.meta.glob("../../../ScoreAndCode_webp/**/*.webp", {
+const assets = import.meta.glob("../assets/works/**/*.webp", {
   eager: true,
   import: "default",
   query: "?url",
@@ -11,7 +11,7 @@ const allProjects = catalog.map((project) => {
   const details = projectDetails[project.title];
   const images = project.images.map((image) => ({
     ...image,
-    src: assets[`../../../ScoreAndCode_webp/${image.file}`],
+    src: assets[`../assets/works/${image.file}`],
   }));
   return {
     ...project,
