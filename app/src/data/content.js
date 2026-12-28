@@ -1,46 +1,110 @@
-// 이미지 파일을 public/assets에 추가하고 이 경로를 수정하세요.
-export const projects = [
-  {
-    title: "Flare Stave",
-    type: "Logo system",
-    category: "Branding",
-    image: "/assets/work/flare-stave.jpg",
-  },
-  {
-    title: "Sound of Beginnings",
-    type: "Poster",
-    category: "Graphic",
-    image: "/assets/work/sound-of-beginnings.jpg",
-  },
-  {
-    title: "Note by Note",
-    type: "Feed system",
-    category: "Content",
-    image: "/assets/work/note-by-note.jpg",
-  },
-  {
-    title: "Construction Grid",
-    type: "Reels · Motion",
-    category: "Motion",
-    image: "/assets/work/construction-grid.jpg",
-  },
-  {
-    title: "[Client] Package",
-    type: "Package design",
-    category: "Branding",
-    image: "/assets/work/package.jpg",
-  },
-  {
-    title: "[Client] Detail page",
-    type: "Web design",
-    category: "Web",
-    image: "/assets/work/detail-page.jpg",
-  },
+import catalog from "../../../projects.json";
+import { projectDetails } from "./projectDetails";
+
+const assets = import.meta.glob("../../../ScoreAndCode_webp/**/*.webp", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
+
+const allProjects = catalog.map((project) => {
+  const details = projectDetails[project.title];
+  const images = project.images.map((image) => ({
+    ...image,
+    src: assets[`../../../ScoreAndCode_webp/${image.file}`],
+  }));
+  return {
+    ...project,
+    ...details,
+    id: project.title,
+    title: project.name,
+    paragraphs: project.description
+      ? project.description.split(/\n+/)
+      : (details?.paragraphs ?? []),
+    images,
+    image: images[0].src,
+  };
+});
+
+// "visible": "N" hides a work everywhere. Its images still load, because the
+// PAGE entries also hold the artwork used to build those pages.
+export const projects = allProjects.filter(
+  (project) => project.visible !== "N",
+);
+// "link": "N" lists a work without letting a click open it.
+export const isLinked = (project) => project.link !== "N";
+const isVisible = ({ project }) => projects.includes(project);
+
+const byId = Object.fromEntries(
+  allProjects.map((project) => [project.id, project]),
+);
+const homeImages = byId.Home.images;
+const workImages = byId.Work.images;
+const archiveImages = byId.Archive.images;
+
+export const homeArtworks = [
+  [byId.ScrubDaddy, byId.ScrubDaddy.images[6], "Package · POP display"],
+  [byId.SeoulSpringFestival, homeImages[2], "Key visual · Poster"],
+  [byId.VaxineDaelimChanggo, homeImages[0], "Key visual · Exhibition poster"],
+  [byId.AirstarAvenue, homeImages[1], "Key visual · Banner design"],
+  [byId.SLEEKGLOW, homeImages[3], "Brand identity · Art direction"],
+  [byId.DesignElgar, homeImages[4], "Brand identity · Art direction"],
+]
+  // The home page keeps its own 01–06 numbering.
+  .map(([project, image, type], index) => ({
+    project,
+    src: image.src,
+    title: project.name,
+    type,
+    slot: index + 1,
+  }))
+  .filter(isVisible);
+
+// The Work stack, front card first. projects.json names the work behind each card.
+export const workCards = workImages
+  .filter((image) => image.project)
+  .map((image) => ({ ...byId[image.project], image: image.src }))
+  .filter((card) => projects.some((project) => project.id === card.id));
+
+// The wheel uses a different crop for each print, including repeated projects.
+const archiveOrder = [
+  "SeoulSpringFestival",
+  "AirstarAvenue",
+  "VAXINE",
+  "ArirangGutgeori",
+  "VAXINE",
+  "VAXINE",
+  "VaxineDaelimChanggo",
+  "ScrubDaddy",
+  "VaxineDaelimChanggo",
+  "GoingSeventeen",
+  "VAXINE",
+  "VAXINE",
+  "SLEEKGLOW",
+  "DesignElgar",
+  "DesignElgar",
+  "SLEEKGLOW",
+  "ScrubDaddy",
+  "GoingSeventeen",
+  "DesignElgar",
+  "AirstarAvenue",
+  "SLEEKGLOW",
+  "DesignElgar",
+  "DesignElgar",
+  "DesignElgar",
+  "DesignElgar",
+  "SLEEKGLOW",
+  "DesignElgar",
+  "SLEEKGLOW",
 ];
+
+export const archiveCards = archiveOrder
+  .map((id, index) => ({ project: byId[id], src: archiveImages[index].src }))
+  .filter(isVisible);
+
 export const goods = Array.from({ length: 4 }, (_, index) => ({
   id: index,
   title: "Water Bottle",
   ko: "물병",
   image: "/assets/goods/water-bottle.png",
 }));
-export const number = (i) => String(i + 1).padStart(2, "0");

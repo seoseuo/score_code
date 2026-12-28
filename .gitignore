@@ -4,3 +4,14 @@ out
 dist
 .env*.local
 .DS_Store
+
+# 이미지 작업용 목록 (사이트에서 사용하지 않음)
+ScoreAndCode_webp/*.csv
+
+# 환경 변수와 키
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log

@@ -1,27 +1,41 @@
 import { useRef, useState } from "react";
 import Artwork from "../components/Artwork";
-import { projects, number } from "../data/content";
+import { projects } from "../data/content";
+import { twoDigits } from "../data/format";
+import { isMobileViewport } from "../hooks/useMobileViewport";
 
-const pendingProjects = [
-  {
-    title: "Project 07",
-    type: "Coming soon",
-    category: "Coming soon",
-    image: "/assets/work/project-07.jpg",
-  },
-  {
-    title: "Project 08",
-    type: "Coming soon",
-    category: "Coming soon",
-    image: "/assets/work/project-08.jpg",
-  },
-];
+// The stack shows this many cards; the rest wait out of sight behind it.
+const STACK_SLOTS = 8;
+// Vertical drag distance that moves the stack by one card.
+const DRAG_PX_PER_CARD = 65;
+const CLICK_TOLERANCE_PX = 8;
+
+const wrapIndex = (index, count) => ((index % count) + count) % count;
+
+/**
+ * Where card `i` of `count` sits while the stack is dragged by `offset` cards.
+ * `exiting` runs 0 → 1 as the front card flies out.
+ */
+function dragPlacement(i, offset, count, mobile) {
+  if (mobile) {
+    const position = wrapIndex(i - offset + 1, count) - 1;
+    const exiting = Math.max(0, -position);
+    return { position, exiting, opacity: 1 - exiting };
+  }
+  // Between the back (count - 1) and the front: fade out one end, in the other.
+  const raw = wrapIndex(i - offset, count);
+  const wrap = Math.max(0, raw - (count - 1));
+  return {
+    position: wrap > 0.5 ? 0 : Math.min(raw, count - 1),
+    exiting: wrap > 0.5 ? (1 - wrap) * 2 : 0,
+    opacity: Math.abs(1 - 2 * wrap),
+  };
+}
 
 export default function WorkPage({
-  filtered,
+  slides,
   selected,
   setSelected,
-  current,
   goProject,
   filter,
   setFilter,
@@ -29,11 +43,16 @@ export default function WorkPage({
   const drag = useRef(null);
   const suppressClick = useRef(false);
   const [departing, setDeparting] = useState(null);
-  const [pending, setPending] = useState(null);
   const [dragOffset, setDragOffset] = useState(null);
-  const active = pending || current;
+  const categoryCounts = new Map([["ALL", slides.length]]);
+  for (const { category } of slides) {
+    categoryCounts.set(category, (categoryCounts.get(category) ?? 0) + 1);
+  }
+  const active = slides[selected];
   const workItems =
-    filter === "All" ? [...filtered, ...pendingProjects] : filtered;
+    filter === "ALL"
+      ? slides
+      : slides.filter((slide) => slide.category === filter);
   const selectedPosition = Math.max(
     0,
     workItems.findIndex((project) => project === active),
@@ -42,60 +61,66 @@ export default function WorkPage({
     ...workItems.slice(selectedPosition),
     ...workItems.slice(0, selectedPosition),
   ];
-  const select = (project) => {
-    const index = projects.indexOf(project);
-    if (index < 0) setPending(project);
-    else {
-      setPending(null);
-      setSelected(index);
-    }
-  };
+  const select = (project) => setSelected(slides.indexOf(project));
   const move = (direction) => {
     if (departing || workItems.length < 2) return;
-    const index =
-      (selectedPosition + direction + workItems.length) % workItems.length;
-    setDeparting({ project: direction < 0 ? workItems[index] : active, direction });
+    const index = wrapIndex(selectedPosition + direction, workItems.length);
+    setDeparting({
+      project: direction < 0 ? workItems[index] : active,
+      direction,
+    });
     select(workItems[index]);
   };
-  const previewPosition = ((selectedPosition + Math.round(dragOffset || 0)) % workItems.length + workItems.length) % workItems.length;
+  // While dragging, the title already names the card that a release would pick.
+  const previewPosition = wrapIndex(
+    selectedPosition + Math.round(dragOffset ?? 0),
+    workItems.length,
+  );
   const preview = workItems[previewPosition];
-  const previewNumber = projects.indexOf(preview) >= 0 ? projects.indexOf(preview) : projects.length + pendingProjects.indexOf(preview);
   return (
     <main className="work-stage">
-      <div className={`stack${departing?.direction < 0 ? " stack-reversing" : ""}`} aria-label="Projects"
+      <div
+        className={`stack${departing?.direction < 0 ? " stack-reversing" : ""}`}
+        aria-label="Projects"
+        onDragStart={(event) => event.preventDefault()}
         onPointerDown={(event) => {
-          const card = event.target.closest('.stack-card');
+          const card = event.target.closest(".stack-card");
           if (event.button !== 0 || !card || departing) return;
-          drag.current = { start: event.clientY, y: event.clientY };
+          drag.current = { start: event.clientY };
           suppressClick.current = false;
-          event.currentTarget.setPointerCapture(event.pointerId);
+          card.setPointerCapture(event.pointerId);
         }}
         onPointerMove={(event) => {
           if (!drag.current || workItems.length < 2) return;
-          if (Math.abs(event.clientY - drag.current.start) > 8) suppressClick.current = true;
-          setDragOffset((event.clientY - drag.current.start) / 65);
+          if (Math.abs(event.clientY - drag.current.start) > CLICK_TOLERANCE_PX)
+            suppressClick.current = true;
+          setDragOffset(
+            (event.clientY - drag.current.start) / DRAG_PX_PER_CARD,
+          );
         }}
         onPointerUp={() => {
-          if (drag.current && dragOffset != null) {
-            const index = ((selectedPosition + Math.round(dragOffset)) % workItems.length + workItems.length) % workItems.length;
-            select(workItems[index]);
-          }
-          drag.current = null; setDragOffset(null);
+          if (drag.current && dragOffset != null) select(preview);
+          drag.current = null;
+          setDragOffset(null);
         }}
-        onPointerCancel={() => { drag.current = null; setDragOffset(null); }}
+        onPointerCancel={() => {
+          drag.current = null;
+          setDragOffset(null);
+        }}
         onClickCapture={(event) => {
-          if (suppressClick.current) { event.stopPropagation(); suppressClick.current = false; }
+          if (suppressClick.current) {
+            event.stopPropagation();
+            suppressClick.current = false;
+          }
         }}
       >
         <code className="stack-label">
-          (
-          {number(previewNumber)}
-          ) {preview.title}
+          ({twoDigits(preview.number)}) {preview.title}
         </code>
         {departing && (
-            <div
-            key={departing.project.title + departing.direction}
-            className={`stack-card stack-departing ${departing.direction < 0 ? "is-previous" : ""}`}
+          <div
+            key={`${departing.project.image}:${departing.direction}`}
+            className={`stack-card stack-departing${departing.direction < 0 ? " is-previous" : ""}`}
             style={{ "--index": 0 }}
             aria-hidden="true"
             onAnimationEnd={() => setDeparting(null)}
@@ -107,28 +132,56 @@ export default function WorkPage({
           </div>
         )}
         {ordered.map((p, i) => {
-          const position = dragOffset == null ? i : (((i - dragOffset + 1) % workItems.length + workItems.length) % workItems.length) - 1;
-          const exiting = Math.max(0, -position);
+          const count = workItems.length;
+          const dragging = dragOffset != null;
+          const { position, exiting, opacity } = dragging
+            ? dragPlacement(i, dragOffset, count, isMobileViewport())
+            : { position: i, exiting: 0, opacity: 1 };
+          const className = [
+            "stack-card",
+            departing?.project === p && "stack-wrapped",
+            position >= STACK_SLOTS && "stack-offstage",
+            position === STACK_SLOTS && "stack-leaving",
+          ]
+            .filter(Boolean)
+            .join(" ");
           return (
-          <button
-            key={p.title}
-            data-title={p.title}
-            className={`stack-card ${departing?.project === p ? "stack-wrapped" : ""}`}
-            style={{ "--index": Math.max(0, position), "--count": filtered.length, ...(dragOffset != null ? { transition: "none", zIndex: workItems.length - Math.floor(position), opacity: 1 - exiting, filter: `blur(${exiting * 8}px)`, translate: `${-exiting * 115}% ${exiting * 25}%` } : {}) }}
-            onClick={() => {
-              if (p !== active && !departing) {
-                setDeparting({ project: active, direction: 1 });
-                select(p);
-              }
-            }}
-          >
-            <Artwork src={p.image} label={p.title} />
-          </button>
-        ); })}
+            <button
+              key={p.image}
+              data-title={p.id}
+              className={className}
+              style={{
+                "--index": Math.max(0, Math.min(position, STACK_SLOTS)),
+                "--count": workItems.length,
+                ...(dragging
+                  ? {
+                      transition: "none",
+                      zIndex: exiting
+                        ? count + 1
+                        : count - Math.floor(position),
+                      opacity:
+                        opacity *
+                        Math.max(0, Math.min(1, STACK_SLOTS - position)),
+                      filter: `blur(${exiting * 8}px)`,
+                      translate: `${-exiting * 115}% ${exiting * 25}%`,
+                    }
+                  : {}),
+              }}
+              onClick={() => {
+                if (p !== active && !departing) {
+                  setDeparting({ project: active, direction: 1 });
+                  select(p);
+                }
+              }}
+            >
+              <Artwork src={p.image} label={p.title} />
+            </button>
+          );
+        })}
       </div>
       <div className="work-info">
         <h1>{preview.title}</h1>
-        <p>Score &amp; Code — {preview.category.toUpperCase()}, 2026</p>
+        <p>Score &amp; Code — {preview.category}</p>
         <div className="work-controls">
           <button onClick={() => move(-1)} aria-label="Previous project">
             ▲
@@ -136,32 +189,36 @@ export default function WorkPage({
           <button onClick={() => move(1)} aria-label="Next project">
             ▼
           </button>
-          <button disabled={!!pending} onClick={() => goProject(selected)}>
-            {pending ? "COMING SOON" : "VIEW PROJECT →"}
+          <button
+            onClick={() =>
+              goProject(
+                projects.findIndex((project) => project.id === preview.id),
+              )
+            }
+          >
+            VIEW PROJECT →
           </button>
         </div>
       </div>
       <div className="filters" aria-label="Filter projects">
-        {["All", "Branding", "Graphic", "Content", "Motion", "Web"].map((f) => (
+        {Array.from(categoryCounts, ([category, count]) => (
           <button
-            key={f}
-            className={filter === f ? "active" : ""}
+            key={category}
+            className={filter === category ? "active" : ""}
             onClick={() => {
-              setFilter(f);
-              setPending(null);
-              const first =
-                f === "All"
-                  ? projects[0]
-                  : projects.find((project) => project.category === f);
-              setSelected(projects.indexOf(first));
+              drag.current = null;
+              setDragOffset(null);
+              setDeparting(null);
+              setFilter(category);
+              setSelected(
+                slides.findIndex(
+                  (project) =>
+                    category === "ALL" || project.category === category,
+                ),
+              );
             }}
           >
-            {f.toUpperCase()}{" "}
-            {String(
-              f === "All"
-                ? projects.length + pendingProjects.length
-                : projects.filter((p) => p.category === f).length,
-            ).padStart(2, "0")}
+            {category} {twoDigits(count)}
           </button>
         ))}
       </div>

@@ -1,21 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import Artwork from "../components/Artwork";
-import { projects, number } from "../data/content";
+import { archiveCards, projects } from "../data/content";
+import { twoDigits } from "../data/format";
 
-const WHEEL_ITEM_COUNT = 28;
+const WHEEL_ITEM_COUNT = archiveCards.length;
 const isMobileArchive = () =>
   window.matchMedia("(max-width: 800px), (pointer: coarse)").matches;
+
+// Perspective turns a card edge-on near 68°, not 90°, so mirroring there is
+// invisible. 0.369 = ring radius / camera depth (.wheel in experience.css).
+const faceDirection = (angle) => (Math.cos(angle) < 0.369 ? -1 : 1);
 
 // The reference lifts the nearest print from its bottom edge.
 function frontScale(angle) {
   const distance = Math.acos(Math.max(-1, Math.min(1, Math.cos(angle))));
-  const weight = Math.max(0, 1 - distance / (Math.PI * 2 / WHEEL_ITEM_COUNT));
+  const weight = Math.max(0, 1 - distance / ((Math.PI * 2) / WHEEL_ITEM_COUNT));
   return 1 + 0.235 * weight * weight * (3 - 2 * weight);
 }
 
 export default function ArchivePage({
   current,
-  selected,
   goProject,
   animate,
   setAnimate,
@@ -35,8 +39,11 @@ export default function ArchivePage({
       if (!card) return;
       const angle = (i * Math.PI * 2) / WHEEL_ITEM_COUNT + rotation.current;
       card.style.setProperty("--rotation", `${(angle * 180) / Math.PI}deg`);
-      card.style.setProperty("--front-scale", isMobileArchive() || wheelExpanded.current ? frontScale(angle) : 1);
-      card.style.setProperty("--face-direction", Math.cos(angle) < 0 ? -1 : 1);
+      card.style.setProperty(
+        "--front-scale",
+        isMobileArchive() || wheelExpanded.current ? frontScale(angle) : 1,
+      );
+      card.style.setProperty("--face-direction", faceDirection(angle));
     });
   };
 
@@ -55,7 +62,8 @@ export default function ArchivePage({
         velocity *= Math.exp(-elapsed / 325);
       }
       previous = time;
-      if (Math.abs(velocity) > 0.00002) inertiaFrame.current = requestAnimationFrame(tick);
+      if (Math.abs(velocity) > 0.00002)
+        inertiaFrame.current = requestAnimationFrame(tick);
     };
     inertiaFrame.current = requestAnimationFrame(tick);
   };
@@ -66,7 +74,9 @@ export default function ArchivePage({
     const mobile = isMobileArchive();
     if (
       !animate ||
-      (!mobile && hovered && window.matchMedia("(hover: hover) and (pointer: fine)").matches) ||
+      (!mobile &&
+        hovered &&
+        window.matchMedia("(hover: hover) and (pointer: fine)").matches) ||
       (!mobile && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
     )
       return;
@@ -98,23 +108,23 @@ export default function ArchivePage({
   }, [animate, hovered]);
 
   return (
-    <main
-      className="archive-stage"
-    >
+    <main className="archive-stage">
       <div className="archive-intro">
-        <a href="#home" aria-label="메인으로 이동"><img
-          className="archive-thumb"
-          src="/assets/work/thumb.svg"
-          alt=""
-          aria-hidden="true"
-        />
-        <Artwork
-          src={current.image}
-          label={current.title}
-          className="archive-mobile-thumb"
-        /></a>
+        <a href="#home" aria-label="메인으로 이동">
+          <img
+            className="archive-thumb"
+            src="/assets/work/thumb.svg"
+            alt=""
+            aria-hidden="true"
+          />
+          <Artwork
+            src={current.image}
+            label={current.title}
+            className="archive-mobile-thumb"
+          />
+        </a>
         <code>
-          {number(selected)} — {current.title}
+          {twoDigits(current.number)} — {current.title}
         </code>
       </div>
       <div
@@ -124,10 +134,18 @@ export default function ArchivePage({
           wheelExpanded.current = event.deltaY < 0;
           rotate(0);
         }}
+        onDragStart={(event) => event.preventDefault()}
         onPointerDown={(event) => {
-          if (animate || (event.pointerType === "mouse" && event.button !== 0)) return;
+          if (animate || (event.pointerType === "mouse" && event.button !== 0))
+            return;
           cancelAnimationFrame(inertiaFrame.current);
-          drag.current = { x: event.clientX, startX: event.clientX, moved: false, time: event.timeStamp, velocity: 0 };
+          drag.current = {
+            x: event.clientX,
+            startX: event.clientX,
+            moved: false,
+            time: event.timeStamp,
+            velocity: 0,
+          };
           suppressClick.current = false;
           event.target.setPointerCapture(event.pointerId);
         }}
@@ -135,10 +153,11 @@ export default function ArchivePage({
           if (!drag.current) return;
           const delta = event.clientX - drag.current.x;
           const elapsed = Math.max(event.timeStamp - drag.current.time, 1);
-          if (Math.abs(event.clientX - drag.current.startX) > 4) drag.current.moved = true;
+          if (Math.abs(event.clientX - drag.current.startX) > 4)
+            drag.current.moved = true;
           if (drag.current.moved) {
             rotate(delta * 0.005);
-            drag.current.velocity = delta * 0.005 / elapsed;
+            drag.current.velocity = (delta * 0.005) / elapsed;
           }
           drag.current.x = event.clientX;
           drag.current.time = event.timeStamp;
@@ -146,13 +165,20 @@ export default function ArchivePage({
         onPointerUp={(event) => {
           if (drag.current) {
             suppressClick.current = drag.current.moved;
-            if (drag.current.moved && event.timeStamp - drag.current.time < 80) {
-              startInertia(Math.max(-0.015, Math.min(0.015, drag.current.velocity)));
+            if (
+              drag.current.moved &&
+              event.timeStamp - drag.current.time < 80
+            ) {
+              startInertia(
+                Math.max(-0.015, Math.min(0.015, drag.current.velocity)),
+              );
             }
           }
           drag.current = null;
         }}
-        onPointerCancel={() => { drag.current = null; }}
+        onPointerCancel={() => {
+          drag.current = null;
+        }}
         onClickCapture={(event) => {
           if (suppressClick.current) {
             event.preventDefault();
@@ -162,7 +188,7 @@ export default function ArchivePage({
         }}
       >
         <div className="wheel-ring">
-          {Array.from({ length: WHEEL_ITEM_COUNT }, (_, i) => {
+          {archiveCards.map(({ project, src }, i) => {
             const angle =
               (i * Math.PI * 2) / WHEEL_ITEM_COUNT + rotation.current;
             return (
@@ -172,21 +198,24 @@ export default function ArchivePage({
                   cards.current[i] = element;
                 }}
                 onPointerEnter={(event) => {
-                  if (!isMobileArchive() && event.pointerType === "mouse" && window.matchMedia("(hover: hover) and (pointer: fine)").matches) setHovered(true);
+                  if (
+                    !isMobileArchive() &&
+                    event.pointerType === "mouse" &&
+                    window.matchMedia("(hover: hover) and (pointer: fine)")
+                      .matches
+                  )
+                    setHovered(true);
                 }}
                 onPointerLeave={() => setHovered(false)}
                 style={{
-                  "--face-direction": Math.cos(angle) < 0 ? -1 : 1,
+                  "--face-direction": faceDirection(angle),
                   "--front-scale": isMobileArchive() ? frontScale(angle) : 1,
                   "--rotation": `${(angle * 180) / Math.PI}deg`,
                 }}
-                onClick={() => goProject(i % projects.length)}
-                aria-label={`Select ${projects[i % projects.length].title}`}
+                onClick={() => goProject(projects.indexOf(project))}
+                aria-label={`Select ${project.title}`}
               >
-                <Artwork
-                  src={projects[i % projects.length].image}
-                  label={projects[i % projects.length].title}
-                />
+                <Artwork src={src} label={project.title} />
               </button>
             );
           })}
@@ -196,7 +225,7 @@ export default function ArchivePage({
         <h1>{animate ? "Animate" : "Scroll"}</h1>
         <div>
           <button onClick={() => changeProject(-1)}>←</button>{" "}
-          {number(selected)} / {number(projects.length - 1)}{" "}
+          {twoDigits(current.number)} / {twoDigits(projects.length)}{" "}
           <button onClick={() => changeProject(1)}>→</button> &nbsp; Score &amp;
           Code — Archive / Playground
         </div>

@@ -1,0 +1,243 @@
+/* Archive */
+
+.archive-stage {
+  height: 100svh;
+  min-height: 650px;
+  overflow: hidden;
+  position: relative;
+  background: #eef1f4 url("/assets/work/Archive — ig.jpg") center / cover
+    no-repeat;
+}
+.archive-intro {
+  position: absolute;
+  top: 15px;
+  left: 174px;
+  width: 95px;
+  z-index: 2;
+}
+.page-archive .header-description {
+  visibility: hidden;
+}
+.archive-intro .artwork {
+  height: 70px;
+  margin-bottom: 7px;
+}
+.wheel {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.wheel button {
+  position: absolute;
+}
+.wheel .artwork {
+  width: 100%;
+  height: 100%;
+}
+.archive-bottom {
+  position: absolute;
+  bottom: 20px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  font: 10px monospace;
+  color: #666;
+}
+.archive-bottom h1 {
+  font: 400 clamp(70px, 9vw, 130px)/0.8 Arial;
+  margin: 0;
+  color: #111;
+  letter-spacing: -0.07em;
+}
+.archive-bottom > div {
+  display: none;
+}
+.archive-switch {
+  position: absolute;
+  right: 24px;
+  top: 10px;
+  display: flex;
+  gap: 5px;
+  z-index: 11;
+}
+.page-archive .header nav {
+  margin-right: 175px;
+}
+.archive-switch button {
+  border: 1px solid #ddd;
+  background: #fff;
+  border-radius: 30px;
+  padding: 9px 12px;
+}
+.archive-switch button.active {
+  background: #111;
+  color: #fff;
+}
+.archive-switch-dot {
+  color: #d0d0d0;
+}
+.archive-switch button.active .archive-switch-dot {
+  color: #e32c27;
+}
+.archive-brand-logo {
+  display: none;
+}
+.archive-thumb {
+  display: none;
+}
+/* Proportions measured on the 1440 × 900 Archive frame. */
+.page-archive .wheel {
+  --scene-width: min(100vw, 160svh);
+  top: 50%;
+  width: var(--scene-width);
+  height: calc(var(--scene-width) * 0.625);
+  perspective: calc(var(--scene-width) * 1.037);
+  perspective-origin: 50% 17.56%;
+}
+.wheel-ring {
+  position: absolute;
+  left: 50%;
+  top: 40.02%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(-13.18deg);
+}
+.wheel-draggable {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.wheel-draggable:active {
+  cursor: grabbing;
+}
+.wheel-draggable button {
+  cursor: inherit;
+}
+.page-archive .wheel button {
+  left: 0;
+  top: 0;
+  width: calc(var(--scene-width) * 0.0664);
+  height: calc(var(--scene-width) * 0.0892);
+  min-width: 0;
+  min-height: 0;
+  transform-style: preserve-3d;
+  transform: translate(-50%, -50%) rotateY(var(--rotation))
+    translateZ(calc(var(--scene-width) * 0.3611));
+}
+.wheel button .artwork {
+  transform-origin: center bottom;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+/* Mirror back-facing prints without a transition; easing 1 → -1 folds the card. */
+.wheel button .artwork > * {
+  transform: scaleX(var(--face-direction));
+}
+.wheel button:hover,
+.wheel button:focus-visible {
+  z-index: 200 !important;
+}
+.wheel button:hover .artwork,
+.wheel button:focus-visible .artwork {
+  transform: scale(1.235);
+  box-shadow: 0 12px 35px #0003;
+}
+
+@media (min-width: 801px) {
+  .page-archive .wheel {
+    user-select: none;
+  }
+  .page-archive .header .brand {
+    visibility: hidden;
+  }
+  .page-archive .archive-intro {
+    left: 46px;
+    top: 23px;
+    width: 96px;
+  }
+  .page-archive .archive-intro code {
+    white-space: nowrap;
+  }
+  .archive-thumb {
+    display: block;
+    width: 96px;
+    height: 72px;
+    margin-bottom: 7px;
+  }
+  .archive-mobile-thumb {
+    display: none;
+  }
+  .page-archive .wheel button:hover .artwork,
+  .page-archive .wheel button:focus-visible .artwork {
+    box-shadow: none;
+  }
+  /* The print nearest the viewer is lifted; --front-scale is set per card. */
+  .wheel button .artwork {
+    transform: scale(var(--front-scale));
+  }
+}
+
+@media (max-width: 800px) {
+  .page-archive .header nav {
+    margin-right: 0;
+  }
+  .archive-bottom {
+    align-items: start;
+    gap: 20px;
+    flex-direction: column-reverse;
+  }
+  .page-archive .archive-bottom h1 {
+    letter-spacing: -0.04em;
+    font-size: clamp(70px, 19vw, 120px);
+  }
+  .archive-intro code {
+    white-space: nowrap;
+  }
+  .page-archive .header {
+    display: grid;
+    padding: 18px;
+  }
+  .page-archive .brand {
+    visibility: hidden;
+  }
+  .page-archive .archive-intro {
+    display: block;
+    left: 14px;
+    width: 72px;
+    top: 14px;
+  }
+  .page-archive .archive-intro .artwork {
+    height: 48px;
+  }
+  .page-archive .archive-switch {
+    top: 56px;
+    right: 18px;
+  }
+  .page-archive .archive-bottom {
+    left: 8px;
+    bottom: 58px;
+  }
+  .page-archive .wheel {
+    --scene-width: 128vw;
+  }
+  .page-archive .archive-mobile-thumb {
+    display: none;
+  }
+  .page-archive .archive-thumb {
+    display: block;
+    width: 72px;
+    height: 54px;
+  }
+  /* Mobile cards are taller and wider than on PC. */
+  .page-archive .wheel button {
+    width: calc(var(--scene-width) * 0.073);
+    height: calc(var(--scene-width) * 0.135);
+  }
+  /* Mobile Archive prints fill their whole card, with no grey margins. */
+  .page-archive .wheel .artwork img {
+    object-fit: cover;
+  }
+}

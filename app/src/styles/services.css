@@ -1,0 +1,471 @@
+/* Services (hidden for now: its route is commented out in App.jsx). */
+
+.goods-label h1 {
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  margin: 12px 0;
+}
+.goods-label p {
+  color: #777;
+}
+.services-stage {
+  height: 100svh;
+  min-height: 650px;
+  overflow: hidden;
+  position: relative;
+  background: radial-gradient(ellipse at center, #f8f8f8, #e8e8e8);
+}
+.goods-row {
+  gap: 12vw;
+  align-items: center;
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  width: 300px;
+  height: 360px;
+  display: block;
+  transform: translateX(-50%);
+}
+.good-card {
+  flex: none;
+  text-align: left;
+}
+.goods-label {
+  position: absolute;
+  bottom: 7%;
+  left: 5%;
+}
+.goods-label button {
+  margin-top: 10px;
+  text-decoration: underline;
+}
+.shelf {
+  position: absolute;
+  width: 47%;
+  height: 150px;
+  bottom: -50px;
+  left: 26.5%;
+  border-radius: 45px 45px 0 0;
+  background: linear-gradient(#fff, #ddd);
+  box-shadow: 0 -5px 20px #fff;
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: #0001;
+  padding: 20px;
+}
+.goods-modal {
+  position: relative;
+  width: min(760px, 100%);
+  min-height: 400px;
+  border: 1px solid white;
+  border-radius: 22px;
+  background: #eee;
+  box-shadow: 0 25px 55px #0002;
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 30px;
+  padding: 30px 36px;
+  animation: modal-enter 0.35s both;
+}
+.goods-modal > .artwork {
+  background: transparent;
+  min-height: 240px;
+}
+.goods-modal h2 {
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  margin: 12px 0;
+}
+.goods-modal p {
+  line-height: 1.6;
+}
+.modal-close {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+}
+.colors {
+  display: flex;
+  gap: 6px;
+}
+.colors button,
+.modal-actions > * {
+  border: 1px solid #ddd;
+  border-radius: 30px;
+  background: white;
+  padding: 10px 14px;
+}
+.colors .active,
+.modal-actions button {
+  background: #111;
+  color: #fff;
+}
+.spec {
+  font: 10px monospace;
+  color: #777;
+  margin: 25px 0;
+}
+.modal-actions {
+  display: flex;
+  gap: 6px;
+}
+.modal-actions > * {
+  flex: 1;
+  text-align: center;
+}
+.services-brand-logo {
+  display: none;
+}
+.good-card,
+.good-card.current {
+  position: absolute;
+  inset: 0;
+  width: 300px;
+  height: 360px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 18px;
+  transform: translateX(calc(var(--offset) * 380px)) scale(0.44);
+  transition:
+    transform 0.5s ease,
+    background 0.4s ease,
+    box-shadow 0.4s ease;
+}
+.good-card.current {
+  transform: scale(1);
+}
+.good-card:hover,
+.good-card:focus-visible {
+  background: #ffffffa6;
+  box-shadow: 0 25px 40px #0002;
+  transform: translateX(calc(var(--offset) * 380px)) scale(0.62);
+  z-index: 2;
+}
+.good-card.current:hover,
+.good-card.current:focus-visible {
+  transform: scale(1.04);
+}
+.good-card .artwork img {
+  object-fit: contain;
+}
+.goods-navigation {
+  display: none;
+  gap: 8px;
+}
+.goods-navigation button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff9;
+}
+.page-services .good-card,
+.page-services .good-card.current {
+  border: 1px solid rgb(255 255 255 / 12%);
+  background: rgb(255 255 255 / 24%);
+  box-shadow: 0 18px 35px #0000000d;
+}
+.page-services .good-card .artwork {
+  animation: services-float 4s ease-in-out infinite alternate;
+  opacity: var(--preview-opacity);
+  transition: opacity 0.5s ease;
+}
+.page-services .good-card.current::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #b8b8b8;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.page-services .good-card:nth-child(even) .artwork {
+  animation-delay: -2s;
+}
+
+@media (min-width: 801px) {
+  .page-services .brand span {
+    display: none;
+  }
+  .page-services .services-brand-logo {
+    display: block;
+    width: 64px;
+    height: auto;
+  }
+  /* The selected item sits on the shelf with previews to its right. */
+  .page-services .goods-row {
+    aspect-ratio: 376 / 450;
+    top: 22%;
+    width: min(20.84vw, 300px);
+    height: min(25vw, 360px);
+    left: 50%;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  .page-services .good-card,
+  .page-services .good-card.current {
+    width: 100%;
+    height: 100%;
+  }
+  .page-services .good-card.current {
+    z-index: 1;
+  }
+  .page-services .good-card:not(.current)::before {
+    content: "";
+    position: absolute;
+    inset: -18% -16%;
+    z-index: -1;
+    background: rgb(255 255 255 / 15%);
+    pointer-events: none;
+    display: none;
+  }
+  .page-services .good-card:hover,
+  .page-services .good-card:focus-visible {
+    z-index: 2;
+    --card-scale: 1.05;
+  }
+  .page-services .good-card span {
+    opacity: 1;
+  }
+  .page-services .good-card,
+  .page-services .good-card:hover,
+  .page-services .good-card:focus-visible {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    transform: translateX(
+        calc(var(--offset) * min(42.5vw, 610px) + var(--drag-x, 0px))
+      )
+      scale(var(--card-scale, 1));
+  }
+  .page-services .good-card.current,
+  .page-services .good-card.current:hover,
+  .page-services .good-card.current:focus-visible {
+    box-shadow: 0 18px 35px #0000000d;
+    transform: translateX(var(--drag-x, 0px)) scale(var(--card-scale, 1));
+    background: #fff;
+  }
+  .page-services .good-card:not(.current),
+  .page-services .good-card:not(.current):hover,
+  .page-services .good-card:not(.current):focus-visible {
+    opacity: 1;
+    background: #fff;
+    box-shadow: 0 25px 40px #0002;
+  }
+  .page-services .good-card:not(.current) span {
+    opacity: 1;
+  }
+  .page-services .goods-row.is-dragging {
+    cursor: grabbing;
+  }
+  .page-services .goods-row.is-dragging .good-card {
+    transition: none;
+    --card-scale: 1;
+  }
+}
+
+.good-card span,
+.good-card.current span {
+  display: block;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.good-card.current span,
+.good-card:hover span,
+.good-card:focus-visible span {
+  opacity: 1;
+}
+
+@media (max-width: 800px) {
+  .goods-row {
+    gap: 15vw;
+    max-width: 260px;
+  }
+  .goods-modal {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    overflow: auto;
+    width: 100%;
+    max-height: 85svh;
+    overflow-y: auto;
+    border-radius: 22px 22px 0 0;
+    padding: 24px 20px 32px;
+  }
+  .goods-modal > .artwork {
+    min-height: 140px;
+    height: 160px;
+  }
+  .shelf {
+    width: 70%;
+    left: 15%;
+    height: 100px;
+    bottom: -15px;
+  }
+  .page-services .brand span {
+    display: none;
+  }
+  .page-services .services-brand-logo {
+    display: block;
+    width: 32px;
+    height: auto;
+  }
+  .good-card,
+  .good-card.current {
+    width: 100%;
+    height: 100%;
+  }
+  .goods-label {
+    bottom: 21%;
+    left: 0;
+    width: 100%;
+    text-align: center;
+  }
+  .goods-navigation {
+    display: flex;
+    position: absolute;
+    right: 14px;
+    top: 0;
+  }
+  .modal-backdrop {
+    padding: 0;
+    align-items: end;
+  }
+  .page-services .goods-row {
+    overflow: visible;
+    left: 50%;
+    width: 60vw;
+    height: 45svh;
+    top: 22%;
+    touch-action: pan-y;
+  }
+  .page-services .goods-row .artwork img {
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+  .page-services .goods-row.slide-forward {
+    --slide-direction: 1;
+  }
+  .page-services .goods-row.slide-backward {
+    --slide-direction: -1;
+  }
+  .page-services
+    .goods-row.slide-moving.slide-forward
+    .good-card[data-offset="-1"],
+  .page-services
+    .goods-row.slide-moving.slide-backward
+    .good-card[data-offset="1"] {
+    visibility: visible;
+    animation: goods-slide-out 500ms ease-in-out both;
+  }
+  .page-services .goods-row.slide-moving .good-card.current {
+    animation: goods-slide-in 500ms ease-in-out both;
+  }
+  .page-services .good-card,
+  .page-services .good-card:hover,
+  .page-services .good-card:focus-visible {
+    transform: translateX(calc(var(--offset) * 100%));
+  }
+  .page-services .good-card.current,
+  .page-services .good-card.current:hover,
+  .page-services .good-card.current:focus-visible {
+    transform: translateX(0);
+  }
+  .page-services .good-card,
+  .page-services .good-card.current {
+    border-radius: 24px;
+  }
+  .page-services .modal-close {
+    z-index: 2;
+  }
+  .page-services .good-card .artwork {
+    opacity: 1;
+  }
+  .page-services .goods-row .good-card:not(.current) {
+    visibility: visible;
+    opacity: 0.5;
+  }
+  .page-services .goods-row .good-card,
+  .page-services .goods-row .good-card:hover,
+  .page-services .goods-row .good-card:focus-visible,
+  .page-services .goods-row .good-card.current {
+    transform: translateX(calc(var(--offset) * 71vw + var(--drag-x, 0px)));
+    animation: none;
+  }
+  .page-services .goods-row.is-dragging .good-card {
+    transition: none;
+  }
+}
+
+.good-card .artwork,
+.good-card.current .artwork {
+  width: 100%;
+  height: 80%;
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goods-modal {
+    animation: none;
+  }
+  .page-services .good-card .artwork {
+    animation: none;
+  }
+}
+
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes services-float {
+  from {
+    translate: 0 -6px;
+  }
+  to {
+    translate: 0 6px;
+  }
+}
+
+@keyframes goods-slide-out {
+  from {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(calc(var(--slide-direction) * -120%)) scale(0.65);
+    opacity: 0;
+  }
+}
+
+@keyframes goods-slide-in {
+  from {
+    transform: translateX(calc(var(--slide-direction) * 120%)) scale(0.65);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
