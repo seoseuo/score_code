@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Header from "./components/Header";
 import { isLinked, projects, workCards } from "./data/content";
+import { useBackgroundMusic } from "./hooks/useBackgroundMusic";
 import { useBag } from "./hooks/useBag";
 import { useMobileViewport } from "./hooks/useMobileViewport";
 import HomePage from "./pages/HomePage";
@@ -36,6 +37,7 @@ export default function App() {
   const mobileViewport = useMobileViewport();
   const mobileWork = useWorkView();
   const desktopWork = useWorkView();
+  useBackgroundMusic(page === "about" || page === "archive");
   const { bag, setBag, addToBag } = useBag();
   // State for Services, which is hidden for now.
   const [good, setGood] = useState(0);
