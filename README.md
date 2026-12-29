@@ -45,3 +45,13 @@ npm run dev
 - Publish Directory: `dist`
 
 코드 형식은 `npm run format`으로 정리할 수 있습니다.
+
+### 검색 및 공유 설정
+
+Render Static Site의 **Environment** 설정에 아래 환경 변수를 추가한 뒤 다시 빌드합니다.
+
+- `VITE_SITE_URL`: 배포할 사이트의 실제 주소 (예: `https://your-domain.com`). 설정하면 canonical 주소, 공유 이미지 주소, 사이트맵이 생성됩니다. 주소가 정해지기 전에는 비워 둡니다.
+- `VITE_GOOGLE_SITE_VERIFICATION`: Google Search Console 인증 코드 (선택).
+- `VITE_NAVER_SITE_VERIFICATION`: 네이버 서치어드바이저 인증 코드 (선택).
+
+해시 기반 페이지는 별도 주소로 수집되지 않으므로 사이트맵에는 홈 주소만 포함됩니다.
