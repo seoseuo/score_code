@@ -5,6 +5,13 @@ const FADE_IN = 2;
 const FADE_OUT = 0.5;
 const GESTURES = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
 
+// iOS mutes Web Audio while the phone is on silent unless the page asks for
+// "playback". That also pauses other apps' music, so it is held only while the
+// track is wanted. Only Safari has this API; other browsers need nothing.
+function setAudioSession(type) {
+  if (navigator.audioSession) navigator.audioSession.type = type;
+}
+
 // Web Audio rather than <audio>: iOS Safari ignores media element volume, and
 // once the context is unlocked a buffer can start outside a user gesture
 // (hashchange runs after the click that caused it).
@@ -50,7 +57,9 @@ function createPlayer() {
     clearTimeout(idleTimer);
     idleTimer = setTimeout(
       () => {
-        if (!wanted()) context?.suspend().catch(() => {});
+        if (wanted()) return;
+        context?.suspend().catch(() => {});
+        setAudioSession("auto");
       },
       FADE_OUT * 1000 + 100,
     );
@@ -114,6 +123,7 @@ function createPlayer() {
   }
 
   function play() {
+    setAudioSession("playback");
     if (!getContext()) return;
     listen("addEventListener"); // removed again as soon as the context runs
     load();
@@ -122,8 +132,10 @@ function createPlayer() {
 
   function onVisibilityChange() {
     if (!active) return;
-    if (document.hidden) context?.suspend().catch(() => {});
-    else play();
+    if (document.hidden) {
+      context?.suspend().catch(() => {});
+      setAudioSession("auto");
+    } else play();
   }
 
   listen("addEventListener");
@@ -145,6 +157,7 @@ function createPlayer() {
       document.removeEventListener("visibilitychange", onVisibilityChange);
       context?.removeEventListener("statechange", onStateChange);
       context?.close().catch(() => {});
+      setAudioSession("auto");
     },
   };
 }

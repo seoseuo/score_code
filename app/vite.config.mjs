@@ -44,7 +44,12 @@ export default defineConfig(({ mode }) => {
           };
           const website = {
             "@type": "WebSite",
-            name: "Score & Code",
+            // Google shows this as the site name; the domain is its backup.
+            name: "score&code",
+            alternateName: [
+              "Score & Code",
+              ...(siteUrl ? [new URL(siteUrl).hostname] : []),
+            ],
             inLanguage: "ko",
           };
           if (siteUrl) organization.url = website.url = `${siteUrl}/`;
